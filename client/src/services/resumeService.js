@@ -50,6 +50,36 @@ export const resumeService = {
   },
 
   /**
+   * Fetch single resume by ID
+   * @param {string} resumeId
+   * @returns {Promise<Object>}
+   */
+  async getResume(resumeId) {
+    const response = await api.get(`/resume/${resumeId}`);
+    return response.data;
+  },
+
+  /**
+   * Download original resume file
+   * @param {string} resumeId
+   * @param {string} filename
+   */
+  async downloadResume(resumeId, filename = 'resume.pdf') {
+    const response = await api.get(`/resume/${resumeId}/download`, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response.data]);
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(downloadUrl);
+  },
+
+  /**
    * Delete an uploaded resume
    * @param {string} resumeId
    * @returns {Promise<Object>}

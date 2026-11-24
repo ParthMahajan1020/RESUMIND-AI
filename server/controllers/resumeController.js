@@ -1,9 +1,10 @@
 import fs from 'fs';
 import Resume from '../models/Resume.js';
+import extractionService from '../services/extractionService.js';
 
 /**
- * @desc    Upload a new resume file
- * @route   POST /api/resume/upload
+ * @desc    Upload a new resume file and extract its text content
+ * @route   POST /api/resume/upload or POST /api/resumes/upload
  * @access  Private
  */
 export const uploadResume = async (req, res, next) => {
@@ -16,7 +17,6 @@ export const uploadResume = async (req, res, next) => {
     }
 
     if (req.file.size === 0) {
-      // Remove empty file from disk
       if (fs.existsSync(req.file.path)) {
         fs.unlinkSync(req.file.path);
       }
@@ -26,6 +26,15 @@ export const uploadResume = async (req, res, next) => {
       });
     }
 
+    // Perform text extraction
+    const extractionResult = await extractionService.extractText(
+      req.file.path,
+      req.file.mimetype,
+      req.file.originalname
+    );
+
+    const isExtractionFailed = !!extractionResult.error;
+
     const resume = await Resume.create({
       user: req.user._id,
       fileName: req.file.filename,
@@ -33,12 +42,20 @@ export const uploadResume = async (req, res, next) => {
       fileSize: req.file.size,
       fileType: req.file.mimetype,
       filePath: req.file.path,
+      extractedText: extractionResult.text || '',
+      wordCount: extractionResult.wordCount || 0,
+      pageCount: extractionResult.pageCount || 1,
+      processingStatus: isExtractionFailed ? 'FAILED' : 'PROCESSED',
       status: 'uploaded',
+      extractionWarning: extractionResult.warning || null,
+      extractionError: extractionResult.error || null,
     });
 
     res.status(201).json({
       success: true,
-      message: 'Resume uploaded successfully',
+      message: isExtractionFailed
+        ? 'Resume uploaded, but text extraction failed: ' + extractionResult.error
+        : 'Resume uploaded and processed successfully',
       resume: {
         _id: resume._id,
         fileName: resume.fileName,
@@ -46,11 +63,14 @@ export const uploadResume = async (req, res, next) => {
         fileSize: resume.fileSize,
         fileType: resume.fileType,
         status: resume.status,
+        processingStatus: resume.processingStatus,
+        wordCount: resume.wordCount,
+        pageCount: resume.pageCount,
+        extractionWarning: resume.extractionWarning,
         createdAt: resume.createdAt,
       },
     });
   } catch (error) {
-    // Clean up uploaded file if database save fails
     if (req.file && fs.existsSync(req.file.path)) {
       try {
         fs.unlinkSync(req.file.path);
@@ -64,13 +84,13 @@ export const uploadResume = async (req, res, next) => {
 
 /**
  * @desc    Get user's resume upload history
- * @route   GET /api/resume/history
+ * @route   GET /api/resume/history or GET /api/resumes
  * @access  Private
  */
 export const getResumeHistory = async (req, res, next) => {
   try {
     const resumes = await Resume.find({ user: req.user._id })
-      .select('-filePath')
+      .select('-filePath -extractedText')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -84,21 +104,96 @@ export const getResumeHistory = async (req, res, next) => {
 };
 
 /**
+ * @desc    Get single resume details by ID
+ * @route   GET /api/resume/:id or GET /api/resumes/:id
+ * @access  Private
+ */
+export const getResumeById = async (req, res, next) => {
+  try {
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    }).select('-filePath');
+
+    if (!resume) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume not found or unauthorized to view',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      resume,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Download the original uploaded resume file
+ * @route   GET /api/resume/:id/download or GET /api/resumes/:id/download
+ * @access  Private
+ */
+export const downloadResumeFile = async (req, res, next) => {
+  try {
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+
+    if (!resume) {
+      return res.status(404).json({
+        success: false,
+        message: 'Resume not found or unauthorized',
+      });
+    }
+
+    if (!resume.filePath || !fs.existsSync(resume.filePath)) {
+      return res.status(404).json({
+        success: false,
+        message: 'File not found on storage server',
+      });
+    }
+
+    res.download(resume.filePath, resume.originalName);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * @desc    Get dashboard statistics for user
- * @route   GET /api/resume/stats
+ * @route   GET /api/resume/stats or GET /api/resumes/stats
  * @access  Private
  */
 export const getResumeStats = async (req, res, next) => {
   try {
     const resumesUploaded = await Resume.countDocuments({ user: req.user._id });
 
-    // Other module metrics are 0 until future phases are implemented
+    // Dynamic stats: query analyses count if model exists
+    let resumeAnalyses = 0;
+    let jobMatches = 0;
+    try {
+      const ResumeAnalysis = (await import('../models/ResumeAnalysis.js')).default;
+      resumeAnalyses = await ResumeAnalysis.countDocuments({ user: req.user._id });
+    } catch {
+      // Model not loaded yet
+    }
+    try {
+      const JobMatch = (await import('../models/JobMatch.js')).default;
+      jobMatches = await JobMatch.countDocuments({ user: req.user._id });
+    } catch {
+      // Model not loaded yet
+    }
+
     res.status(200).json({
       success: true,
       stats: {
         resumesUploaded,
-        resumeAnalyses: 0,
-        jobMatches: 0,
+        resumeAnalyses,
+        jobMatches,
         interviewSessions: 0,
       },
     });
@@ -109,7 +204,7 @@ export const getResumeStats = async (req, res, next) => {
 
 /**
  * @desc    Delete a resume
- * @route   DELETE /api/resume/:id
+ * @route   DELETE /api/resume/:id or DELETE /api/resumes/:id
  * @access  Private
  */
 export const deleteResume = async (req, res, next) => {
@@ -133,6 +228,20 @@ export const deleteResume = async (req, res, next) => {
       } catch {
         // ignore unlink error
       }
+    }
+
+    // Cascading cleanups
+    try {
+      const ResumeAnalysis = (await import('../models/ResumeAnalysis.js')).default;
+      await ResumeAnalysis.deleteMany({ resume: resume._id });
+    } catch {
+      // Model might not exist yet
+    }
+    try {
+      const JobMatch = (await import('../models/JobMatch.js')).default;
+      await JobMatch.deleteMany({ resume: resume._id });
+    } catch {
+      // Model might not exist yet
     }
 
     await resume.deleteOne();

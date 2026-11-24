@@ -5,6 +5,13 @@ import cookieParser from 'cookie-parser';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
+import analysisRoutes from './routes/analysisRoutes.js';
+import jobMatchRoutes from './routes/jobMatchRoutes.js';
+import resumeStudioRoutes from './routes/resumeStudioRoutes.js';
+import skillAssessmentRoutes from './routes/skillAssessmentRoutes.js';
+import interviewRoutes from './routes/interviewRoutes.js';
+import careerRoadmapRoutes from './routes/careerRoadmapRoutes.js';
+import careerProgressRoutes from './routes/careerProgressRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 // Load environment variables
@@ -62,8 +69,35 @@ app.get('/api/health', (req, res) => {
 // Authentication routes (Base URL: /api/auth)
 app.use('/api/auth', authRoutes);
 
-// Resume routes (Base URL: /api/resume)
+// Resume routes (Supports both /api/resume and /api/resumes)
 app.use('/api/resume', resumeRoutes);
+app.use('/api/resumes', resumeRoutes);
+
+// Analysis routes (Supports both /api/analysis and /api/analyses)
+app.use('/api/analysis', analysisRoutes);
+app.use('/api/analyses', analysisRoutes);
+
+// Job Match routes (Supports both /api/job-match and /api/job-matches)
+app.use('/api/job-match', jobMatchRoutes);
+app.use('/api/job-matches', jobMatchRoutes);
+
+// Resume Studio routes
+app.use('/api/resume-studio', resumeStudioRoutes);
+
+// Skill Assessment routes (Supports both /api/skill-assessments and /api/skill-assessment)
+app.use('/api/skill-assessments', skillAssessmentRoutes);
+app.use('/api/skill-assessment', skillAssessmentRoutes);
+
+// AI Interview routes (Supports both /api/interviews and /api/interview)
+app.use('/api/interviews', interviewRoutes);
+app.use('/api/interview', interviewRoutes);
+
+// Career Roadmap routes (Supports both /api/career-roadmaps and /api/career-roadmap)
+app.use('/api/career-roadmaps', careerRoadmapRoutes);
+app.use('/api/career-roadmap', careerRoadmapRoutes);
+
+// Career Progress routes
+app.use('/api/career-progress', careerProgressRoutes);
 
 // Centralized error handling
 app.use(notFound);

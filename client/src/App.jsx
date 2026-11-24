@@ -13,6 +13,7 @@ import SkillLab from './pages/SkillLab/SkillLab.jsx';
 import InterviewRoom from './pages/InterviewRoom/InterviewRoom.jsx';
 import CareerRoadmap from './pages/CareerRoadmap/CareerRoadmap.jsx';
 import ResumeStudio from './pages/ResumeStudio/ResumeStudio.jsx';
+import CareerProgress from './pages/CareerProgress/CareerProgress.jsx';
 import Profile from './pages/Profile/Profile.jsx';
 import Settings from './pages/Settings/Settings.jsx';
 
@@ -96,6 +97,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ResumeStudio />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/career-progress"
+            element={
+              <ProtectedRoute>
+                <CareerProgress />
               </ProtectedRoute>
             }
           />

@@ -28,10 +28,35 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    extractedText: {
+      type: String,
+      default: '',
+    },
+    wordCount: {
+      type: Number,
+      default: 0,
+    },
+    pageCount: {
+      type: Number,
+      default: 1,
+    },
+    processingStatus: {
+      type: String,
+      enum: ['UPLOADED', 'PROCESSING', 'PROCESSED', 'FAILED'],
+      default: 'UPLOADED',
+    },
     status: {
       type: String,
       enum: ['uploaded', 'analyzed', 'archived'],
       default: 'uploaded',
+    },
+    extractionWarning: {
+      type: String,
+      default: null,
+    },
+    extractionError: {
+      type: String,
+      default: null,
     },
   },
   {

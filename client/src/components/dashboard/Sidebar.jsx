@@ -9,6 +9,7 @@ import {
   Video,
   TrendingUp,
   FileSpreadsheet,
+  Award,
   User,
   Settings,
   X,
@@ -29,6 +30,7 @@ const navigationSections = [
       { name: 'Skill Verification', path: '/skill-lab', icon: CheckCircle2 },
       { name: 'AI Interview', path: '/interview', icon: Video },
       { name: 'Career Roadmap', path: '/career-roadmap', icon: TrendingUp },
+      { name: 'Career Progress', path: '/career-progress', icon: Award },
     ],
   },
   {
