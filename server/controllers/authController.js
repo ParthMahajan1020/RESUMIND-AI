@@ -1,0 +1,123 @@
+import User from '../models/User.js';
+import { generateToken, setAuthCookie, clearAuthCookie } from '../utils/jwt.js';
+
+/**
+ * @desc    Register a new user
+ * @route   POST /api/auth/register
+ * @access  Public
+ */
+export const register = async (req, res, next) => {
+  try {
+    const { fullName, email, password } = req.body;
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Check duplicate account
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'An account with this email already exists'
+      });
+    }
+
+    // Create user (password automatically hashed by Mongoose pre-save hook)
+    const user = await User.create({
+      fullName: fullName.trim(),
+      email: normalizedEmail,
+      password
+    });
+
+    // Generate JWT and set HTTP-only cookie
+    const token = generateToken(user._id);
+    setAuthCookie(res, token);
+
+    res.status(201).json({
+      success: true,
+      message: 'User registered successfully',
+      user: {
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        profileImage: user.profileImage,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Authenticate user & get token
+ * @route   POST /api/auth/login
+ * @access  Public
+ */
+export const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Find user by normalized email and explicitly select password (since select: false)
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password'
+      });
+    }
+
+    // Compare password using User model method
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password'
+      });
+    }
+
+    // Generate JWT and set HTTP-only cookie
+    const token = generateToken(user._id);
+    setAuthCookie(res, token);
+
+    res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      user: {
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        profileImage: user.profileImage,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * @desc    Log out current user & clear cookie
+ * @route   POST /api/auth/logout
+ * @access  Public
+ */
+export const logout = async (req, res) => {
+  clearAuthCookie(res);
+  res.status(200).json({
+    success: true,
+    message: 'Logged out successfully'
+  });
+};
+
+/**
+ * @desc    Get profile of currently authenticated user
+ * @route   GET /api/auth/me
+ * @access  Private
+ */
+export const getMe = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: req.user
+  });
+};
