@@ -41,6 +41,14 @@ export const resumeService = {
   },
 
   /**
+   * Alias for getHistory() to retrieve all uploaded resumes
+   * @returns {Promise<Object>} { success, count, resumes }
+   */
+  async getAllResumes() {
+    return this.getHistory();
+  },
+
+  /**
    * Fetch dashboard statistics
    * @returns {Promise<Object>} { success, stats: { resumesUploaded, ... } }
    */

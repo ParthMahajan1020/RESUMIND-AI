@@ -1,5 +1,13 @@
 import { GoogleGenAI } from '@google/genai';
 
+const withTimeout = (promise, ms = 12000) => {
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Request timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+};
+
 /**
  * AI Provider wrapper around Google Gemini API
  */
@@ -46,14 +54,17 @@ class AIProvider {
 
     for (const model of modelsToTry) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            responseMimeType: 'application/json',
-            ...(systemInstruction ? { systemInstruction } : {}),
-          },
-        });
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              responseMimeType: 'application/json',
+              ...(systemInstruction ? { systemInstruction } : {}),
+            },
+          }),
+          15000
+        );
 
         const responseText = response.text;
         if (!responseText) {
@@ -73,9 +84,9 @@ class AIProvider {
       } catch (err) {
         lastError = err;
         console.warn(`Gemini model ${model} failed (${err.message}). Trying fallback if available...`);
-        // If it's a 404 or 503, continue to next fallback model
-        if (err.message?.includes('503') || err.message?.includes('404')) {
-          await new Promise((r) => setTimeout(r, 1200));
+        // If it's a 404, 503, or timeout, continue to next fallback model
+        if (err.message?.includes('503') || err.message?.includes('404') || err.message?.includes('timed out')) {
+          await new Promise((r) => setTimeout(r, 600));
           continue;
         }
         throw err;
@@ -100,20 +111,23 @@ class AIProvider {
 
     for (const model of modelsToTry) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            ...(systemInstruction ? { systemInstruction } : {}),
-          },
-        });
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              ...(systemInstruction ? { systemInstruction } : {}),
+            },
+          }),
+          15000
+        );
 
         return (response.text || '').trim();
       } catch (err) {
         lastError = err;
         console.warn(`Gemini model ${model} text failed (${err.message}). Trying fallback...`);
-        if (err.message?.includes('503') || err.message?.includes('404')) {
-          await new Promise((r) => setTimeout(r, 1200));
+        if (err.message?.includes('503') || err.message?.includes('404') || err.message?.includes('timed out')) {
+          await new Promise((r) => setTimeout(r, 600));
           continue;
         }
         throw err;
@@ -125,4 +139,12 @@ class AIProvider {
 }
 
 export const aiProvider = new AIProvider();
+
+/**
+ * Convenience wrapper for structured JSON queries with multi-model fallback
+ */
+export const executeGeminiWithFallback = async ({ prompt, systemInstruction = '' }) => {
+  return aiProvider.generateJSON(prompt, systemInstruction);
+};
+
 export default aiProvider;

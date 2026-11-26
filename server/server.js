@@ -12,6 +12,12 @@ import skillAssessmentRoutes from './routes/skillAssessmentRoutes.js';
 import interviewRoutes from './routes/interviewRoutes.js';
 import careerRoadmapRoutes from './routes/careerRoadmapRoutes.js';
 import careerProgressRoutes from './routes/careerProgressRoutes.js';
+import recruiterReviewRoutes from './routes/recruiterReviewRoutes.js';
+import jobRoutes from './routes/jobRoutes.js';
+import savedJobRoutes from './routes/savedJobRoutes.js';
+import applicationAssistantRoutes from './routes/applicationAssistantRoutes.js';
+import jobApplicationRoutes from './routes/jobApplicationRoutes.js';
+import companyIntelligenceRoutes from './routes/companyIntelligenceRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 // Load environment variables
@@ -98,6 +104,27 @@ app.use('/api/career-roadmap', careerRoadmapRoutes);
 
 // Career Progress routes
 app.use('/api/career-progress', careerProgressRoutes);
+
+// Phase 4: Recruiter Intelligence routes
+app.use('/api/recruiter-reviews', recruiterReviewRoutes);
+app.use('/api/recruiter-review', recruiterReviewRoutes);
+
+// Phase 4: Job Discovery routes
+app.use('/api/jobs', jobRoutes);
+app.use('/api/job', jobRoutes);
+app.use('/api/saved-jobs', savedJobRoutes);
+app.use('/api/saved-job', savedJobRoutes);
+
+// Phase 4: Application Assistant routes
+app.use('/api/application-assistant', applicationAssistantRoutes);
+app.use('/api/application-documents', applicationAssistantRoutes);
+
+// Phase 4: Job Application Tracker routes
+app.use('/api/applications', jobApplicationRoutes);
+app.use('/api/application', jobApplicationRoutes);
+
+// Phase 4: Company & Interview Intelligence routes
+app.use('/api/company-intelligence', companyIntelligenceRoutes);
 
 // Centralized error handling
 app.use(notFound);

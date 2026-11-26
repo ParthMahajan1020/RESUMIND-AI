@@ -10,6 +10,11 @@ import {
   Sparkles,
   ShieldCheck,
   ArrowRight,
+  UserCheck,
+  Compass,
+  Send,
+  Layers,
+  Building2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -121,6 +126,51 @@ export const Dashboard = () => {
       link: '/resume-studio',
       actionLabel: 'Launch Studio',
       color: 'from-amber-500 to-orange-600',
+    },
+    {
+      title: 'AI Recruiter Simulator',
+      description: 'Simulate high-stakes recruiter screenings and uncover red flags before applying.',
+      icon: UserCheck,
+      status: 'Active',
+      link: '/recruiter-simulator',
+      actionLabel: 'Run Simulation',
+      color: 'from-rose-500 to-orange-600',
+    },
+    {
+      title: 'Smart Job Discovery',
+      description: 'Browse verified tech opportunities and evaluate instant compatibility against your profile.',
+      icon: Compass,
+      status: 'Active',
+      link: '/jobs',
+      actionLabel: 'Explore Jobs',
+      color: 'from-cyan-500 to-blue-600',
+    },
+    {
+      title: 'AI Application Assistant',
+      description: 'Draft tailored cover letters, recruiter outreach messages, and application email pitches.',
+      icon: Send,
+      status: 'Active',
+      link: '/application-assistant',
+      actionLabel: 'Open Assistant',
+      color: 'from-teal-500 to-emerald-600',
+    },
+    {
+      title: 'Application Tracker',
+      description: 'Centralized Kanban board for organizing applications, interview rounds, and follow-up deadlines.',
+      icon: Layers,
+      status: 'Active',
+      link: '/applications',
+      actionLabel: 'Open Pipeline',
+      color: 'from-indigo-500 to-blue-600',
+    },
+    {
+      title: 'Company Intelligence',
+      description: 'Research tech stacks, engineering culture, and generate strategic reverse questions for employers.',
+      icon: Building2,
+      status: 'Active',
+      link: '/company-intelligence',
+      actionLabel: 'Research Employer',
+      color: 'from-violet-500 to-indigo-600',
     },
   ];
 

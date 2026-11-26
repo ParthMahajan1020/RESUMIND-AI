@@ -13,6 +13,11 @@ import {
   User,
   Settings,
   X,
+  UserCheck,
+  Compass,
+  Send,
+  Layers,
+  Building2,
 } from 'lucide-react';
 
 const navigationSections = [
@@ -31,6 +36,16 @@ const navigationSections = [
       { name: 'AI Interview', path: '/interview', icon: Video },
       { name: 'Career Roadmap', path: '/career-roadmap', icon: TrendingUp },
       { name: 'Career Progress', path: '/career-progress', icon: Award },
+    ],
+  },
+  {
+    title: 'JOB & RECRUITER INTELLIGENCE',
+    items: [
+      { name: 'AI Recruiter Simulator', path: '/recruiter-simulator', icon: UserCheck, badge: 'New' },
+      { name: 'Discover Jobs', path: '/jobs', icon: Compass },
+      { name: 'Application Assistant', path: '/application-assistant', icon: Send },
+      { name: 'My Applications', path: '/applications', icon: Layers },
+      { name: 'Company Intelligence', path: '/company-intelligence', icon: Building2 },
     ],
   },
   {

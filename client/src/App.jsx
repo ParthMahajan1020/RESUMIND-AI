@@ -14,6 +14,11 @@ import InterviewRoom from './pages/InterviewRoom/InterviewRoom.jsx';
 import CareerRoadmap from './pages/CareerRoadmap/CareerRoadmap.jsx';
 import ResumeStudio from './pages/ResumeStudio/ResumeStudio.jsx';
 import CareerProgress from './pages/CareerProgress/CareerProgress.jsx';
+import RecruiterSimulator from './pages/RecruiterSimulator/RecruiterSimulator.jsx';
+import JobDiscovery from './pages/JobDiscovery/JobDiscovery.jsx';
+import ApplicationAssistant from './pages/ApplicationAssistant/ApplicationAssistant.jsx';
+import JobApplicationTracker from './pages/JobApplicationTracker/JobApplicationTracker.jsx';
+import CompanyIntelligence from './pages/CompanyIntelligence/CompanyIntelligence.jsx';
 import Profile from './pages/Profile/Profile.jsx';
 import Settings from './pages/Settings/Settings.jsx';
 
@@ -105,6 +110,46 @@ function App() {
             element={
               <ProtectedRoute>
                 <CareerProgress />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recruiter-simulator"
+            element={
+              <ProtectedRoute>
+                <RecruiterSimulator />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/jobs"
+            element={
+              <ProtectedRoute>
+                <JobDiscovery />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/application-assistant"
+            element={
+              <ProtectedRoute>
+                <ApplicationAssistant />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/applications"
+            element={
+              <ProtectedRoute>
+                <JobApplicationTracker />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/company-intelligence"
+            element={
+              <ProtectedRoute>
+                <CompanyIntelligence />
               </ProtectedRoute>
             }
           />

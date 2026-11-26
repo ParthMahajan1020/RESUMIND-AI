@@ -4,6 +4,7 @@ import SkillAssessment from '../models/SkillAssessment.js';
 import Interview from '../models/Interview.js';
 import CareerRoadmap from '../models/CareerRoadmap.js';
 import JobMatch from '../models/JobMatch.js';
+import JobApplication from '../models/JobApplication.js';
 
 /**
  * @desc    Get aggregated career overview & readiness score
@@ -21,6 +22,7 @@ export const getCareerOverview = async (req, res, next) => {
       completedInterviews,
       roadmaps,
       jobMatches,
+      applications,
     ] = await Promise.all([
       Resume.countDocuments({ user: userId }),
       ResumeAnalysis.findOne({ user: userId }).sort({ createdAt: -1 }),
@@ -28,7 +30,14 @@ export const getCareerOverview = async (req, res, next) => {
       Interview.find({ user: userId, status: 'COMPLETED' }),
       CareerRoadmap.find({ user: userId }),
       JobMatch.find({ user: userId }),
+      JobApplication.find({ user: userId }),
     ]);
+
+    // Application metrics
+    const totalApplications = applications.length;
+    const interviewsScheduled = applications.filter((a) => a.status === 'INTERVIEW').length;
+    const offersReceived = applications.filter((a) => a.status === 'OFFER').length;
+    const activeApplications = applications.filter((a) => !['OFFER', 'REJECTED', 'WITHDRAWN'].includes(a.status)).length;
 
     // Calculate verified skills count
     const verifiedSkillNames = new Set(
@@ -130,6 +139,10 @@ export const getCareerOverview = async (req, res, next) => {
         completedMilestonesCount,
         totalJobMatches: jobMatches.length,
         averageJobMatchScore: avgJobMatchScore,
+        totalApplications,
+        activeApplications,
+        interviewsScheduled,
+        offersReceived,
       },
     });
   } catch (error) {
@@ -213,7 +226,7 @@ export const getCareerTimeline = async (req, res, next) => {
   try {
     const userId = req.user._id;
 
-    const [resumes, analyses, matches, assessments, interviews, roadmaps] = await Promise.all([
+    const [resumes, analyses, matches, assessments, interviews, roadmaps, jobApps] = await Promise.all([
       Resume.find({ user: userId }).select('originalName createdAt'),
       ResumeAnalysis.find({ user: userId }).select('overallScore atsScore createdAt'),
       JobMatch.find({ user: userId }).select('jobTitle companyName matchScore createdAt'),
@@ -224,6 +237,7 @@ export const getCareerTimeline = async (req, res, next) => {
         'targetRole overallScore completedAt createdAt'
       ),
       CareerRoadmap.find({ user: userId }).select('targetRole overallProgress createdAt'),
+      JobApplication.find({ user: userId }).select('company jobTitle status createdAt'),
     ]);
 
     const events = [];
@@ -287,6 +301,18 @@ export const getCareerTimeline = async (req, res, next) => {
         badge: 'Roadmap',
       });
     });
+
+    if (Array.isArray(jobApps)) {
+      jobApps.forEach((app) => {
+        events.push({
+          type: 'APPLICATION_STATUS',
+          title: `Job Application: ${app.company}`,
+          description: `Applied for ${app.jobTitle} • Current stage: ${app.status}`,
+          timestamp: app.createdAt,
+          badge: 'Application',
+        });
+      });
+    }
 
     // Sort descending by timestamp
     events.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
@@ -402,6 +428,14 @@ export const getActionableRecommendations = async (req, res, next) => {
         link: '/job-matcher',
       });
     }
+
+    // 6. Recruiter Intelligence recommendation
+    recommendations.push({
+      category: 'Recruiter Screening',
+      priority: 'Low',
+      action: 'Run an AI Recruiter Simulation on your resume to evaluate your shortlist probability before applying.',
+      link: '/recruiter-simulator',
+    });
 
     res.status(200).json({
       success: true,
