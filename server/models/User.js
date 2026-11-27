@@ -30,6 +30,51 @@ const userSchema = new mongoose.Schema(
     profileImage: {
       type: String,
       default: ''
+    },
+    targetRole: {
+      type: String,
+      default: 'Full Stack Developer',
+      trim: true
+    },
+    targetIndustry: {
+      type: String,
+      default: 'Technology / SaaS',
+      trim: true
+    },
+    preferredLocations: {
+      type: [String],
+      default: ['Remote', 'Hybrid']
+    },
+    employmentType: {
+      type: String,
+      enum: ['Full-time', 'Part-time', 'Contract', 'Internship', 'Any'],
+      default: 'Full-time'
+    },
+    experienceLevel: {
+      type: String,
+      enum: ['Internship', 'Entry-Level', 'Mid-Level', 'Senior-Level', 'Lead / Staff'],
+      default: 'Mid-Level'
+    },
+    careerGoals: {
+      type: String,
+      default: 'Advance career, master modern full-stack architectures, and achieve target job readiness.',
+      maxlength: 500
+    },
+    weeklyLearningHours: {
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 60
+    },
+    notificationPreferences: {
+      emailAlerts: { type: Boolean, default: true },
+      interviewReminders: { type: Boolean, default: true },
+      weeklyDigest: { type: Boolean, default: true }
+    },
+    themePreference: {
+      type: String,
+      enum: ['system', 'light', 'dark'],
+      default: 'system'
     }
   },
   {

@@ -18,7 +18,10 @@ import savedJobRoutes from './routes/savedJobRoutes.js';
 import applicationAssistantRoutes from './routes/applicationAssistantRoutes.js';
 import jobApplicationRoutes from './routes/jobApplicationRoutes.js';
 import companyIntelligenceRoutes from './routes/companyIntelligenceRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import { securityHeaders } from './middleware/securityMiddleware.js';
+import { apiRateLimiter } from './middleware/rateLimiter.js';
 
 // Load environment variables
 dotenv.config();
@@ -31,6 +34,10 @@ app.use(express.urlencoded({ extended: true }));
 
 // Cookie parsing middleware
 app.use(cookieParser());
+
+// Security and rate limiting middleware
+app.use(securityHeaders);
+app.use(apiRateLimiter);
 
 // CORS configuration with credentials support
 const allowedOrigins = [
@@ -68,7 +75,10 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'RESUMIND AI Backend API is running',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    uptime: Math.round(process.uptime()),
+    memoryUsage: process.memoryUsage(),
+    environment: process.env.NODE_ENV || 'development'
   });
 });
 
@@ -125,6 +135,10 @@ app.use('/api/application', jobApplicationRoutes);
 
 // Phase 4: Company & Interview Intelligence routes
 app.use('/api/company-intelligence', companyIntelligenceRoutes);
+
+// Phase 5: Notification Center routes
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/notification', notificationRoutes);
 
 // Centralized error handling
 app.use(notFound);

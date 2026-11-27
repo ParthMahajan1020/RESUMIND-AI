@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Briefcase,
   Sparkles,
@@ -327,6 +328,22 @@ export const JobMatcher = () => {
         {/* Selected Match Results View */}
         {currentMatch && (
           <div className="space-y-6">
+            {/* Cross-Module Workflow Bridge */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-teal-50 dark:bg-indigo-950/20 border border-indigo-200/80 dark:border-indigo-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  Target Role Match Score: {currentMatch.matchScore}%. Generate custom application materials, tailored cover letter, and recruiter outreach pitch.
+                </span>
+              </div>
+              <Link
+                to="/application-assistant"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs flex items-center gap-1.5 self-end sm:self-auto shrink-0 transition-all cursor-pointer"
+              >
+                <span>Draft Application Pitch</span>
+                <Briefcase className="w-3.5 h-3.5" />
+              </Link>
+            </div>
             {/* Top Match Header Card */}
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">

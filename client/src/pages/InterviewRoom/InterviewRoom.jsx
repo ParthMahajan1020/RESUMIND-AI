@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Video,
   Sparkles,
@@ -714,6 +715,23 @@ export const InterviewRoom = () => {
                   ))}
                 </ul>
               </div>
+            </div>
+
+            {/* Cross-Module Workflow Bridge */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-violet-50 to-indigo-50 dark:bg-violet-950/20 border border-violet-200/80 dark:border-violet-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  Target weaknesses identified. Turn these growth areas into prioritized milestones in your Career Roadmap.
+                </span>
+              </div>
+              <Link
+                to="/career-roadmap"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 shadow-xs flex items-center gap-1.5 self-end sm:self-auto shrink-0 transition-all cursor-pointer"
+              >
+                <span>Update Roadmap</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
             {/* Model Improved Answers Suggestions */}

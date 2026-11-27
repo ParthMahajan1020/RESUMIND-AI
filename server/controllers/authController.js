@@ -121,3 +121,59 @@ export const getMe = async (req, res) => {
     user: req.user
   });
 };
+
+/**
+ * @desc    Update user profile and career preferences
+ * @route   PUT /api/auth/profile
+ * @access  Private
+ */
+export const updateProfile = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    const {
+      fullName,
+      targetRole,
+      targetIndustry,
+      preferredLocations,
+      employmentType,
+      experienceLevel,
+      careerGoals,
+      weeklyLearningHours,
+      notificationPreferences,
+      themePreference
+    } = req.body;
+
+    if (fullName) user.fullName = fullName.trim();
+    if (targetRole !== undefined) user.targetRole = targetRole.trim();
+    if (targetIndustry !== undefined) user.targetIndustry = targetIndustry.trim();
+    if (preferredLocations !== undefined) user.preferredLocations = preferredLocations;
+    if (employmentType !== undefined) user.employmentType = employmentType;
+    if (experienceLevel !== undefined) user.experienceLevel = experienceLevel;
+    if (careerGoals !== undefined) user.careerGoals = careerGoals;
+    if (weeklyLearningHours !== undefined) user.weeklyLearningHours = Number(weeklyLearningHours);
+    if (notificationPreferences !== undefined) {
+      user.notificationPreferences = {
+        ...user.notificationPreferences,
+        ...notificationPreferences
+      };
+    }
+    if (themePreference !== undefined) user.themePreference = themePreference;
+
+    const updatedUser = await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile and preferences updated successfully',
+      user: updatedUser
+    });
+  } catch (error) {
+    next(error);
+  }
+};

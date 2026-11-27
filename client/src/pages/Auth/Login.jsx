@@ -125,12 +125,12 @@ export const Login = () => {
         </div>
       </form>
 
-      <div className="mt-6 pt-6 border-t border-slate-100 text-center">
-        <p className="text-xs text-slate-500 font-medium">
+      <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
           Don't have an account?{' '}
           <Link
             to="/register"
-            className="text-indigo-600 hover:text-indigo-700 font-semibold transition-colors duration-150 inline-flex items-center gap-1"
+            className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold transition-colors duration-150 inline-flex items-center gap-1"
           >
             Create one
           </Link>

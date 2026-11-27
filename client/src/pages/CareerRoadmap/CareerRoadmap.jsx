@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   TrendingUp,
   Sparkles,
@@ -206,6 +207,13 @@ export const CareerRoadmap = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              to="/career-progress"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs"
+            >
+              <span>Career Progress</span>
+            </Link>
+
             {roadmaps.length > 0 && !showGenerator && (
               <>
                 <button

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   FileText,
   Sparkles,
@@ -308,6 +309,22 @@ export const ResumeAnalysis = () => {
         {/* AI Analysis Results View */}
         {analysis ? (
           <div className="space-y-6">
+            {/* Cross-Module Workflow Bridge */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  ATS Audit Complete ({analysis.overallScore}% overall score). Test this resume against realistic 6-second recruiter scans.
+                </span>
+              </div>
+              <Link
+                to="/recruiter-simulator"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs flex items-center gap-1.5 self-end sm:self-auto shrink-0 transition-all cursor-pointer"
+              >
+                <span>Simulate Recruiter</span>
+                <TrendingUp className="w-3.5 h-3.5" />
+              </Link>
+            </div>
             {/* Top Score Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Overall Score */}

@@ -65,3 +65,5 @@ export const jobApplicationService = {
     return response.data;
   },
 };
+
+export default jobApplicationService;

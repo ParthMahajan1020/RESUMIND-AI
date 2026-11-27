@@ -94,6 +94,23 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Update profile handler
+  const updateUser = async (profileData) => {
+    try {
+      const data = await authService.updateProfile(profileData);
+      if (data && data.success && data.user) {
+        setUser(data.user);
+        return { success: true, user: data.user };
+      }
+      return { success: false, message: data?.message || 'Failed to update profile' };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.customMessage || error.message || 'Failed to update profile',
+      };
+    }
+  };
+
   const value = {
     user,
     loading,
@@ -101,6 +118,7 @@ export const AuthProvider = ({ children }) => {
     register,
     login,
     logout,
+    updateUser,
     checkAuth,
   };
 

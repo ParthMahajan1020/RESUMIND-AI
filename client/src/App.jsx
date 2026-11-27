@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 
 // Pages
@@ -21,12 +22,14 @@ import JobApplicationTracker from './pages/JobApplicationTracker/JobApplicationT
 import CompanyIntelligence from './pages/CompanyIntelligence/CompanyIntelligence.jsx';
 import Profile from './pages/Profile/Profile.jsx';
 import Settings from './pages/Settings/Settings.jsx';
+import Notifications from './pages/Notifications/Notifications.jsx';
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
           {/* Public Landing Page */}
           <Route path="/" element={<Landing />} />
 
@@ -169,12 +172,21 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <Notifications />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Fallback to Landing */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+  </ThemeProvider>
   );
 }
 

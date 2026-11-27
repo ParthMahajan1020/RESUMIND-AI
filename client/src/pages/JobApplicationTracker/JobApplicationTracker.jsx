@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Briefcase,
   Clock,
@@ -218,6 +219,13 @@ export const JobApplicationTracker = () => {
               </button>
             </div>
 
+            <Link
+              to="/career-progress"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+            >
+              <span>Career Progress</span>
+            </Link>
+
             <button
               type="button"
               onClick={openCreateModal}
@@ -286,6 +294,13 @@ export const JobApplicationTracker = () => {
             <Briefcase className="w-8 h-8 text-slate-300 mx-auto" />
             <p className="text-sm font-semibold text-slate-700 mt-2">No applications tracked yet.</p>
             <p className="text-xs text-slate-500 mt-0.5 mb-4">Log applications manually or bookmark opportunities in Smart Job Discovery.</p>
+            <Link
+              to="/career-progress"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+            >
+              <span>Career Progress</span>
+            </Link>
+
             <button
               type="button"
               onClick={openCreateModal}

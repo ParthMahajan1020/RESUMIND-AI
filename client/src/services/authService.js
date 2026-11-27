@@ -41,6 +41,16 @@ export const authService = {
     const response = await api.get('/auth/me');
     return response.data;
   },
+
+  /**
+   * Update user profile and career preferences
+   * @param {Object} profileData
+   * @returns {Promise<Object>} Response data containing updated user object
+   */
+  async updateProfile(profileData) {
+    const response = await api.put('/auth/profile', profileData);
+    return response.data;
+  },
 };
 
 export default authService;
