@@ -29,6 +29,11 @@ RESUMIND AI is an enterprise-grade AI career intelligence and recruiter simulati
 
 ## 3. Local Development Setup
 
+**Prerequisites:**
+- Node.js >= 22.0.0 (required by `@google/genai` SDK and CI/CD environment)
+- npm >= 10.0.0
+- MongoDB Atlas cluster connection string
+
 1. **Clone repository:**
    ```bash
    git clone https://github.com/your-org/resumind-ai.git
