@@ -14,10 +14,12 @@ import {
   Code2,
   ChevronRight,
   ShieldCheck,
+  Zap,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import skillAssessmentService from '../../services/skillAssessmentService.js';
 import resumeService from '../../services/resumeService.js';
+import { MetricRing } from '../../components/visual/MetricRing.jsx';
 
 export const SkillLab = () => {
   // View states: 'SETUP' | 'ACTIVE_ASSESSMENT' | 'REPORT'
@@ -191,20 +193,17 @@ export const SkillLab = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-slate-200/80 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pb-4 border-b border-slate-200/60 dark:border-slate-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold w-fit mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Phase 3A: Skill Verification Lab</span>
+            <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold w-fit mb-1.5">
+              <Zap className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Skill Verification Lab</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Skill Verification Lab
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Don't just claim skills on your resume. Prove your conceptual mastery and practical problem-solving with rigorous AI benchmark assessments.
-            </p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Proof-of-Work Verification
+            </h1>
           </div>
 
           {viewState !== 'SETUP' && (
@@ -215,9 +214,9 @@ export const SkillLab = () => {
                 setActiveAssessment(null);
                 setCompletedReport(null);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+              <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
               <span>Lab Home</span>
             </button>
           )}
@@ -230,81 +229,79 @@ export const SkillLab = () => {
           <div className="space-y-6">
             {/* Claimed vs Verified Banner */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+              <div className="glass-panel p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    Resume Claimed Skills
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Claimed Skills
                   </p>
-                  <p className="text-2xl font-extrabold text-slate-800 mt-1">
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
                     {skillSummary?.totalClaimed || 0}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-100 text-slate-500">
+                <div className="p-2.5 rounded-xl bg-slate-500/10 text-slate-500 dark:text-slate-400">
                   <Code2 className="w-5 h-5" />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-indigo-100/80 shadow-xs flex items-center justify-between">
+              <div className="glass-panel p-4 flex items-center justify-between border-indigo-500/20">
                 <div>
-                  <p className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
+                  <p className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
                     Verified Competencies
                   </p>
-                  <p className="text-2xl font-extrabold text-indigo-900 mt-1">
+                  <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
                     {skillSummary?.totalVerified || 0}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-indigo-50 text-indigo-600">
+                <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-emerald-100/80 shadow-xs flex items-center justify-between">
+              <div className="glass-panel p-4 flex items-center justify-between border-emerald-500/20">
                 <div>
-                  <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+                  <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     Assessments Passed
                   </p>
-                  <p className="text-2xl font-extrabold text-emerald-900 mt-1">
+                  <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                     {pastAssessments.filter((a) => (a.score || 0) >= 60).length}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
                   <Award className="w-5 h-5" />
                 </div>
               </div>
             </div>
 
             {/* Cross-Module Workflow Bridge */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  {skillSummary?.totalVerified || 0} skills verified. Match your verified proof-of-work against live tech openings.
+                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  {skillSummary?.totalVerified || 0} skills verified. Match verified proof against open positions.
                 </span>
               </div>
               <Link
                 to="/jobs"
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs flex items-center gap-1.5 self-end sm:self-auto shrink-0 transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
               >
-                <span>Discover Matching Jobs</span>
+                <span>Discover Jobs</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             {/* Assessment Generator Card */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-              <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                    Start a New Skill Assessment
+              <div className="lg:col-span-2 glass-panel p-6 space-y-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-indigo-500" />
+                    <span>Generate Technical Benchmark</span>
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Generate non-trivial multiple choice and scenario questions calibrated to your chosen depth.
-                  </p>
                 </div>
 
                 {errorMessage && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
@@ -313,10 +310,10 @@ export const SkillLab = () => {
                   {/* Claimed Skills Quick Select */}
                   {skillSummary?.claimedSkills?.length > 0 && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-2">
-                        Select From Your Resume Claimed Skills
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-2">
+                        Target Skills From Resume
                       </label>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {skillSummary.claimedSkills.map((sk) => {
                           const isVerified = skillSummary.verifiedSkills?.some(
                             (v) => v.skill.toLowerCase() === sk.toLowerCase()
@@ -330,14 +327,14 @@ export const SkillLab = () => {
                                 setSelectedSkill(sk);
                                 setCustomSkill('');
                               }}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                              className={`px-2.5 py-1 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                                 isSelected
-                                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs'
-                                  : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-white hover:border-slate-300'
+                                  ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                               }`}
                             >
                               {isVerified && (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                               )}
                               <span>{sk}</span>
                             </button>
@@ -349,28 +346,28 @@ export const SkillLab = () => {
 
                   {/* Custom Skill Input */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Or Test Any Custom Technology / Language
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Or Custom Technology / Concept
                     </label>
                     <input
                       type="text"
                       value={customSkill}
                       onChange={(e) => setCustomSkill(e.target.value)}
                       placeholder="e.g. Docker, TypeScript, GraphQL, System Design, PostgreSQL..."
-                      className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
 
                   {/* Difficulty & Question Count */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Difficulty Level
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                        Difficulty
                       </label>
                       <select
                         value={difficulty}
                         onChange={(e) => setDifficulty(e.target.value)}
-                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
                         <option value="Beginner">Beginner</option>
                         <option value="Intermediate">Intermediate</option>
@@ -379,28 +376,28 @@ export const SkillLab = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Question Count
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                        Question Volume
                       </label>
                       <select
                         value={questionCount}
                         onChange={(e) => setQuestionCount(Number(e.target.value))}
-                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
-                        <option value={3}>3 Questions (Quick Sprint)</option>
-                        <option value={5}>5 Questions (Standard Benchmark)</option>
-                        <option value={8}>8 Questions (In-Depth Review)</option>
+                        <option value={3}>3 Questions (Sprint)</option>
+                        <option value={5}>5 Questions (Standard)</option>
+                        <option value={8}>8 Questions (Deep Dive)</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Resume Context (Optional)
+                      <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                        Resume Context
                       </label>
                       <select
                         value={selectedResumeId}
                         onChange={(e) => setSelectedResumeId(e.target.value)}
-                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                        className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
                         <option value="">General Assessment</option>
                         {resumes.map((r) => (
@@ -416,17 +413,17 @@ export const SkillLab = () => {
                     <button
                       type="submit"
                       disabled={isGenerating}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm disabled:opacity-50 transition-all"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm cursor-pointer disabled:opacity-50 transition-all"
                     >
                       {isGenerating ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Generating Technical Questions...</span>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Generating Assessment...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-4 h-4" />
-                          <span>Start Verification Assessment</span>
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Launch Benchmark</span>
                         </>
                       )}
                     </button>
@@ -435,38 +432,38 @@ export const SkillLab = () => {
               </div>
 
               {/* Past Assessment History Card */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+              <div className="glass-panel p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                    Completed Assessments
+                  <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                    Recent Tests
                   </h3>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                     {pastAssessments.length}
                   </span>
                 </div>
 
                 {pastAssessments.length === 0 ? (
                   <div className="py-8 text-center text-slate-400 space-y-2">
-                    <Award className="w-8 h-8 mx-auto text-slate-300" />
-                    <p className="text-xs">No assessments taken yet.</p>
+                    <Award className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-700" />
+                    <p className="text-xs">No assessments taken</p>
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+                  <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
                     {pastAssessments.map((a) => {
                       const badge = getScoreBadge(a.score || 0);
                       return (
                         <div
                           key={a._id}
                           onClick={() => handleViewReport(a._id)}
-                          className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between gap-2"
+                          className="p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50/40 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 truncate">{a.skill}</p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{a.skill}</p>
+                            <p className="text-[10px] text-slate-500">
                               {a.difficulty} • {new Date(a.createdAt).toLocaleDateString()}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${badge.color}`}
                             >
@@ -488,14 +485,14 @@ export const SkillLab = () => {
         {/* VIEW 2: ACTIVE ASSESSMENT INTERFACE                      */}
         {/* ======================================================== */}
         {viewState === 'ACTIVE_ASSESSMENT' && activeAssessment && (
-          <div className="max-w-3xl mx-auto space-y-6">
+          <div className="max-w-3xl mx-auto space-y-5">
             {/* Assessment Progress Header */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+            <div className="glass-panel p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <div className="flex items-center gap-2">
-                  <span className="text-indigo-600 font-extrabold">{activeAssessment.skill}</span>
-                  <span className="text-slate-300">•</span>
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold">{activeAssessment.skill}</span>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px]">
                     {activeAssessment.difficulty}
                   </span>
                 </div>
@@ -505,9 +502,9 @@ export const SkillLab = () => {
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-slate-200/50 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-300"
                   style={{
                     width: `${((currentQIndex + 1) / activeAssessment.questions.length) * 100}%`,
                   }}
@@ -528,8 +525,8 @@ export const SkillLab = () => {
                         isCurrent
                           ? 'bg-indigo-600 text-white shadow-xs'
                           : isAnswered
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
                     >
                       {idx + 1}
@@ -541,12 +538,12 @@ export const SkillLab = () => {
 
             {/* Current Question Card */}
             {activeAssessment.questions[currentQIndex] && (
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+              <div className="glass-panel p-6 sm:p-7 space-y-5">
                 <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 mb-2">
                     {activeAssessment.questions[currentQIndex].type?.replace('_', ' ')}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
                     {activeAssessment.questions[currentQIndex].prompt}
                   </h3>
                 </div>
@@ -554,7 +551,7 @@ export const SkillLab = () => {
                 {/* Multiple Choice Options */}
                 {activeAssessment.questions[currentQIndex].type === 'multiple_choice' &&
                 activeAssessment.questions[currentQIndex].options?.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {activeAssessment.questions[currentQIndex].options.map((opt, optIdx) => {
                       const qId = activeAssessment.questions[currentQIndex].id;
                       const isSelected = userAnswers[qId] === opt;
@@ -562,20 +559,20 @@ export const SkillLab = () => {
                         <div
                           key={optIdx}
                           onClick={() => handleSelectAnswer(qId, opt)}
-                          className={`p-4 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-3 ${
+                          className={`p-3.5 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-3 ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-50/50 text-indigo-950 shadow-xs'
-                              : 'border-slate-200 bg-slate-50/40 text-slate-700 hover:bg-white hover:border-slate-300'
+                              ? 'border-indigo-500 bg-indigo-500/10 text-slate-900 dark:text-white shadow-xs'
+                              : 'border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                           }`}
                         >
                           <div
-                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
                               isSelected
                                 ? 'border-indigo-600 bg-indigo-600 text-white'
-                                : 'border-slate-300 bg-white'
+                                : 'border-slate-300 dark:border-slate-700'
                             }`}
                           >
-                            {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                            {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                           </div>
                           <span>{opt}</span>
                         </div>
@@ -585,11 +582,11 @@ export const SkillLab = () => {
                 ) : (
                   /* Descriptive / Problem Solving Text Area */
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                       Your Technical Explanation / Code / Solution:
                     </label>
                     <textarea
-                      rows={6}
+                      rows={5}
                       value={userAnswers[activeAssessment.questions[currentQIndex].id] || ''}
                       onChange={(e) =>
                         handleSelectAnswer(
@@ -598,20 +595,20 @@ export const SkillLab = () => {
                         )
                       }
                       placeholder="Explain your technical rationale, architecture tradeoffs, or problem-solving steps..."
-                      className="w-full text-xs font-mono p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                      className="w-full text-xs font-mono p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
                     />
                   </div>
                 )}
 
                 {/* Question Navigation Controls */}
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
                   <button
                     type="button"
                     disabled={currentQIndex === 0}
                     onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Previous</span>
                   </button>
 
@@ -619,18 +616,18 @@ export const SkillLab = () => {
                     <button
                       type="button"
                       onClick={() => setCurrentQIndex((prev) => prev + 1)}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer shadow-xs"
                     >
-                      <span>Next Question</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span>Next</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setShowConfirmModal(true)}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer shadow-xs"
                     >
-                      <Check className="w-4 h-4" />
+                      <Check className="w-3.5 h-3.5" />
                       <span>Review & Submit</span>
                     </button>
                   )}
@@ -645,53 +642,63 @@ export const SkillLab = () => {
         {/* ======================================================== */}
         {viewState === 'REPORT' && completedReport && (
           <div className="space-y-6">
-            {/* Score & Proficiency Banner */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+            {/* Score & Proficiency Banner with MetricRing */}
+            <div className="glass-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Skill Benchmark Result
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Benchmark Result
                   </span>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-xs font-bold text-indigo-600">
-                    {completedReport.difficulty} Difficulty
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className="text-xs font-semibold text-indigo-500">
+                    {completedReport.difficulty}
                   </span>
                 </div>
-                <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {completedReport.skill} Verification Report
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Completed on {new Date(completedReport.completedAt || completedReport.createdAt).toLocaleDateString()}
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {new Date(completedReport.completedAt || completedReport.createdAt).toLocaleDateString()}
                 </p>
               </div>
 
-              <div className="flex items-center gap-6">
-                <div className="text-right">
-                  <span className="text-4xl font-extrabold text-slate-900">
-                    {completedReport.score}%
-                  </span>
-                  <p className="text-[11px] font-semibold text-slate-400">Assessment Score</p>
-                </div>
-                <div
-                  className={`px-4 py-2 rounded-xl border text-xs font-extrabold uppercase tracking-wider ${getProficiencyColor(
-                    completedReport.proficiencyLevel
-                  )}`}
-                >
-                  {completedReport.proficiencyLevel} Proficiency
+              <div className="flex items-center gap-5 shrink-0">
+                <MetricRing
+                  score={completedReport.score || 0}
+                  size={100}
+                  strokeWidth={8}
+                  label="Mastery"
+                  color={
+                    (completedReport.score || 0) >= 80
+                      ? 'emerald'
+                      : (completedReport.score || 0) >= 60
+                      ? 'indigo'
+                      : 'rose'
+                  }
+                />
+                <div className="space-y-1 text-center">
+                  <div
+                    className={`px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider ${getProficiencyColor(
+                      completedReport.proficiencyLevel
+                    )}`}
+                  >
+                    {completedReport.proficiencyLevel}
+                  </div>
+                  <p className="text-[10px] text-slate-400">Proficiency Tier</p>
                 </div>
               </div>
             </div>
 
             {/* Strengths & Weak Areas */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-2xl p-6 border border-emerald-100/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="glass-panel p-5 space-y-3 border-emerald-500/20">
+                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                  <CheckCircle2 className="w-4 h-4" />
                   <span>Demonstrated Strengths</span>
                 </div>
                 <ul className="space-y-2">
                   {completedReport.strengths?.map((str, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
                       <span>{str}</span>
                     </li>
@@ -702,14 +709,14 @@ export const SkillLab = () => {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-6 border border-rose-100/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-rose-700 font-bold text-xs uppercase tracking-wider">
-                  <AlertCircle className="w-4 h-4 text-rose-600" />
+              <div className="glass-panel p-5 space-y-3 border-rose-500/20">
+                <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
+                  <AlertCircle className="w-4 h-4" />
                   <span>Identified Knowledge Gaps</span>
                 </div>
                 <ul className="space-y-2">
                   {completedReport.weaknesses?.map((weak, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
                       <span>{weak}</span>
                     </li>
@@ -723,16 +730,16 @@ export const SkillLab = () => {
 
             {/* Recommended Learning Topics */}
             {completedReport.recommendedTopics?.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 border border-indigo-100/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-wider">
-                  <BookOpen className="w-4 h-4 text-indigo-600" />
+              <div className="glass-panel p-5 space-y-3 border-indigo-500/20">
+                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-xs uppercase tracking-wider">
+                  <BookOpen className="w-4 h-4" />
                   <span>Recommended Topics to Study Next</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {completedReport.recommendedTopics.map((topic, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-800"
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400"
                     >
                       {topic}
                     </span>
@@ -742,12 +749,12 @@ export const SkillLab = () => {
             )}
 
             {/* Question by Question Detailed Audit */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
-              <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-                Question-by-Question Evaluation
+            <div className="glass-panel p-6 space-y-4">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+                Question-by-Question Audit
               </h4>
 
-              <div className="divide-y divide-slate-100 space-y-4">
+              <div className="divide-y divide-slate-200/50 dark:divide-slate-800/50 space-y-4">
                 {completedReport.questions?.map((q, idx) => {
                   const ans = completedReport.answers?.find(
                     (a) => String(a.questionId) === String(q.id)
@@ -757,42 +764,42 @@ export const SkillLab = () => {
                   return (
                     <div key={q.id} className="pt-4 first:pt-0 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-500">Question #{idx + 1}</span>
+                        <span className="text-xs font-medium text-slate-500">Q#{idx + 1}</span>
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             isCorrect
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                           }`}
                         >
                           {isCorrect ? 'Correct' : 'Needs Work'} • {ans?.score || 0}%
                         </span>
                       </div>
 
-                      <p className="text-xs font-bold text-slate-900">{q.prompt}</p>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">{q.prompt}</p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div className="p-3 rounded-xl bg-slate-500/5 border border-slate-200/50 dark:border-slate-800/50">
                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                            Your Submitted Answer:
+                            Your Answer:
                           </p>
-                          <p className="text-slate-800 font-medium mt-0.5">
+                          <p className="text-slate-800 dark:text-slate-200 font-medium mt-0.5">
                             {ans?.userAnswer || 'No answer submitted'}
                           </p>
                         </div>
 
-                        <div className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200">
-                          <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
-                            Correct / Reference Answer:
+                        <div className="p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+                          <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">
+                            Reference Answer:
                           </p>
-                          <p className="text-indigo-950 font-medium mt-0.5">
+                          <p className="text-indigo-950 dark:text-indigo-200 font-medium mt-0.5">
                             {q.correctAnswer || 'Reference answer evaluated.'}
                           </p>
                         </div>
                       </div>
 
                       {ans?.feedback && (
-                        <p className="text-[11px] text-slate-500 italic pt-1">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 italic pt-1">
                           Feedback: {ans.feedback}
                         </p>
                       )}
@@ -806,19 +813,19 @@ export const SkillLab = () => {
 
         {/* Confirmation Modal before Final Submit */}
         {showConfirmModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-slate-200">
-              <h3 className="text-base font-bold text-slate-900">Submit Assessment?</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div className="glass-panel max-w-md w-full p-6 shadow-2xl space-y-4">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Submit Assessment?</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 You have answered {Object.keys(userAnswers).length} of{' '}
-                {activeAssessment?.questions?.length} questions. Once submitted, your answers will be
-                evaluated by the AI benchmark engine and saved permanently to your profile.
+                {activeAssessment?.questions?.length} questions. Once submitted, answers will be
+                evaluated and permanently added to your profile.
               </p>
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowConfirmModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Return to Questions
                 </button>
@@ -826,12 +833,12 @@ export const SkillLab = () => {
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleSubmitAssessment}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Grading Answers...</span>
+                      <span>Grading...</span>
                     </>
                   ) : (
                     <span>Confirm & Evaluate</span>

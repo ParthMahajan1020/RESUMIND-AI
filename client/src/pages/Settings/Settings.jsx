@@ -151,7 +151,7 @@ export const Settings = () => {
         <form onSubmit={handleSave} className="space-y-6">
           {/* TAB 1: Profile / Career Identity */}
           {activeTab === 'PROFILE' && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
+            <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8 space-y-5">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Professional Profile & Identity
@@ -241,7 +241,7 @@ export const Settings = () => {
 
           {/* TAB 2: Preferences / Job Scope */}
           {activeTab === 'PREFERENCES' && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
+            <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8 space-y-5">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Job Search & Employment Preferences
@@ -326,7 +326,7 @@ export const Settings = () => {
 
           {/* TAB 3: Notifications */}
           {activeTab === 'NOTIFICATIONS' && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-5">
+            <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8 space-y-5">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Notification Center Preferences
@@ -396,7 +396,7 @@ export const Settings = () => {
 
           {/* TAB 4: Appearance & Theme */}
           {activeTab === 'APPEARANCE' && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-6">
+            <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8 space-y-6">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Visual Theme & Workspace Appearance

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   FileText,
   Sparkles,
-  Gauge,
   CheckCircle2,
   AlertCircle,
   Trash2,
@@ -12,11 +11,11 @@ import {
   Check,
   Copy,
   TrendingUp,
-  ShieldCheck,
   AlertTriangle,
   Lightbulb,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
+import MetricRing from '../../components/visual/MetricRing.jsx';
 import ResumeDropzone from '../../components/resume/ResumeDropzone.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 import { formatFileSize, getFileExtensionLabel } from '../../utils/formatters.js';
@@ -325,102 +324,19 @@ export const ResumeAnalysis = () => {
                 <TrendingUp className="w-3.5 h-3.5" />
               </Link>
             </div>
-            {/* Top Score Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Overall Score */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Overall Score
-                  </span>
-                  <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="my-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
-                    {analysis.overallScore}
-                  </span>
-                  <span className="text-xs text-slate-400 font-semibold">/ 100</span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${getScoreProgressColor(analysis.overallScore)}`}
-                    style={{ width: `${analysis.overallScore}%` }}
-                  />
-                </div>
+            {/* Futuristic 4-Metric Diagnostic Rings */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-3xl glass-panel-elevated">
+              <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60">
+                <MetricRing score={analysis.overallScore} size={110} strokeWidth={7} label="Overall" color="indigo" />
               </div>
-
-              {/* ATS Compatibility */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    ATS Compatibility
-                  </span>
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="my-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
-                    {analysis.atsScore}
-                  </span>
-                  <span className="text-xs text-slate-400 font-semibold">/ 100</span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${getScoreProgressColor(analysis.atsScore)}`}
-                    style={{ width: `${analysis.atsScore}%` }}
-                  />
-                </div>
+              <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60">
+                <MetricRing score={analysis.atsScore} size={110} strokeWidth={7} label="ATS Score" color="emerald" />
               </div>
-
-              {/* Content & Impact */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Content & Impact
-                  </span>
-                  <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="my-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
-                    {analysis.contentScore}
-                  </span>
-                  <span className="text-xs text-slate-400 font-semibold">/ 100</span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${getScoreProgressColor(analysis.contentScore)}`}
-                    style={{ width: `${analysis.contentScore}%` }}
-                  />
-                </div>
+              <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60">
+                <MetricRing score={analysis.contentScore} size={110} strokeWidth={7} label="Impact" color="violet" />
               </div>
-
-              {/* Structure & Layout */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Structure & Clarity
-                  </span>
-                  <div className="p-2 rounded-xl bg-purple-50 text-purple-600">
-                    <Gauge className="w-4 h-4" />
-                  </div>
-                </div>
-                <div className="my-3 flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
-                    {analysis.structureScore}
-                  </span>
-                  <span className="text-xs text-slate-400 font-semibold">/ 100</span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${getScoreProgressColor(analysis.structureScore)}`}
-                    style={{ width: `${analysis.structureScore}%` }}
-                  />
-                </div>
+              <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50/50 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800/60">
+                <MetricRing score={analysis.structureScore} size={110} strokeWidth={7} label="Structure" color="amber" />
               </div>
             </div>
 

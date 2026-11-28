@@ -257,20 +257,20 @@ export const ResumeStudio = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 pb-12">
         {/* Top Control Bar */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Resume Studio
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  Phase 2D
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                  Tailored Editor
                 </span>
               </div>
               <div className="flex items-center gap-2 mt-0.5">
@@ -280,10 +280,10 @@ export const ResumeStudio = () => {
                     const found = versions.find((v) => v._id === e.target.value);
                     if (found) setCurrentVersion(found);
                   }}
-                  className="text-xs font-semibold text-slate-700 bg-transparent border-none p-0 focus:ring-0 cursor-pointer"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-300 bg-transparent border-none p-0 focus:ring-0 cursor-pointer"
                 >
                   {versions.map((v) => (
-                    <option key={v._id} value={v._id}>
+                    <option key={v._id} value={v._id} className="dark:bg-slate-800">
                       {v.versionName} ({v.targetRole || 'General'})
                     </option>
                   ))}
@@ -291,7 +291,7 @@ export const ResumeStudio = () => {
                 <button
                   type="button"
                   onClick={() => setShowNewModal(true)}
-                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer ml-1"
+                  className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 cursor-pointer ml-1"
                 >
                   + New Version
                 </button>
@@ -303,16 +303,16 @@ export const ResumeStudio = () => {
             <button
               type="button"
               onClick={() => setShowPreview(!showPreview)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition-colors"
+              className="glass-panel inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition-colors"
             >
               {showPreview ? (
                 <>
-                  <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                  <EyeOff className="w-3.5 h-3.5 text-slate-400" />
                   <span>Hide Preview</span>
                 </>
               ) : (
                 <>
-                  <Eye className="w-3.5 h-3.5 text-slate-500" />
+                  <Eye className="w-3.5 h-3.5 text-slate-400" />
                   <span>Show Preview</span>
                 </>
               )}
@@ -321,26 +321,26 @@ export const ResumeStudio = () => {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer shadow-xs transition-colors"
+              className="glass-panel inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition-colors"
               title="Print or Save as PDF"
             >
-              <Printer className="w-3.5 h-3.5 text-slate-500" />
-              <span>Export PDF</span>
+              <Printer className="w-3.5 h-3.5 text-slate-400" />
+              <span>PDF</span>
             </button>
 
             <Link
               to="/applications"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 hover:bg-indigo-500/20 cursor-pointer transition-colors"
               title="Add this tailored resume to an application"
             >
-              <span>Track in Pipeline</span>
+              <span>Pipeline</span>
             </Link>
 
             <button
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm disabled:opacity-50 transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-xs disabled:opacity-50 transition-all"
             >
               {isSaving ? (
                 <>
@@ -355,7 +355,7 @@ export const ResumeStudio = () => {
               ) : (
                 <>
                   <Save className="w-3.5 h-3.5" />
-                  <span>Save Changes</span>
+                  <span>Save</span>
                 </>
               )}
             </button>
@@ -365,9 +365,9 @@ export const ResumeStudio = () => {
         {/* Studio Workspace Layout */}
         <div className={`grid grid-cols-1 ${showPreview ? 'lg:grid-cols-2' : ''} gap-6 items-start`}>
           {/* Left Column: Form Editor */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="glass-panel rounded-2xl overflow-hidden shadow-xs">
             {/* Section Navigation Tabs */}
-            <div className="flex items-center gap-1 overflow-x-auto p-2 bg-slate-50/80 border-b border-slate-200 text-xs">
+            <div className="flex items-center gap-1 overflow-x-auto p-2 bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-200/80 dark:border-white/10 text-xs">
               {[
                 { id: 'contact', label: 'Contact' },
                 { id: 'summary', label: 'Summary' },
@@ -382,8 +382,8 @@ export const ResumeStudio = () => {
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'bg-white text-indigo-700 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -1033,16 +1033,16 @@ export const ResumeStudio = () => {
 
           {/* Right Column: Real-Time ATS Document Preview Pane */}
           {showPreview && (
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-8 font-sans space-y-6 print:p-0 print:border-none print:shadow-none min-h-[700px]">
+            <div className="glass-panel-elevated rounded-2xl p-8 font-sans space-y-6 print:p-0 print:border-none print:shadow-none min-h-[700px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10">
               {/* ATS Header */}
-              <div className="text-center border-b border-slate-300 pb-4 space-y-1">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 uppercase">
+              <div className="text-center border-b border-slate-200 dark:border-white/10 pb-4 space-y-1">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white uppercase">
                   {currentVersion.contactInformation?.fullName || 'Candidate Name'}
                 </h1>
-                <p className="text-xs font-semibold text-slate-700">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   {currentVersion.targetRole}
                 </p>
-                <div className="text-[11px] text-slate-500 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 pt-1">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 pt-1">
                   {currentVersion.contactInformation?.email && (
                     <span>{currentVersion.contactInformation.email}</span>
                   )}
@@ -1164,8 +1164,8 @@ export const ResumeStudio = () => {
 
       {/* AI Suggestion Review Modal */}
       {aiSuggestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="glass-panel-elevated rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
             <div className="flex items-center gap-2 text-indigo-700 font-bold text-sm">
               <Sparkles className="w-4 h-4 text-indigo-600" />
               <span>Gemini AI Career Architect Suggestion</span>
@@ -1248,8 +1248,8 @@ export const ResumeStudio = () => {
 
       {/* New Version Modal */}
       {showNewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="glass-panel-elevated rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
             <h3 className="text-base font-bold text-slate-900">Create New Resume Version</h3>
             <form onSubmit={handleCreateVersion} className="space-y-4 text-xs">
               <div>

@@ -15,13 +15,13 @@ import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import { jobApplicationService } from '../../services/jobApplicationService.js';
 
 const STAGES = [
-  { key: 'INTERESTED', label: 'Interested', color: 'border-slate-300 bg-slate-50 text-slate-700' },
-  { key: 'APPLIED', label: 'Applied', color: 'border-blue-300 bg-blue-50 text-blue-700' },
-  { key: 'ASSESSMENT', label: 'Assessment', color: 'border-amber-300 bg-amber-50 text-amber-700' },
-  { key: 'INTERVIEW', label: 'Interview', color: 'border-violet-300 bg-violet-50 text-violet-700' },
-  { key: 'OFFER', label: 'Offer', color: 'border-emerald-300 bg-emerald-50 text-emerald-700' },
-  { key: 'REJECTED', label: 'Rejected', color: 'border-rose-300 bg-rose-50 text-rose-700' },
-  { key: 'WITHDRAWN', label: 'Withdrawn', color: 'border-slate-300 bg-slate-100 text-slate-500' },
+  { key: 'INTERESTED', label: 'Interested', color: 'border-slate-500/20 bg-slate-500/10 text-slate-700 dark:text-slate-300' },
+  { key: 'APPLIED', label: 'Applied', color: 'border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400' },
+  { key: 'ASSESSMENT', label: 'Assessment', color: 'border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400' },
+  { key: 'INTERVIEW', label: 'Interview', color: 'border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400' },
+  { key: 'OFFER', label: 'Offer', color: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
+  { key: 'REJECTED', label: 'Rejected', color: 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400' },
+  { key: 'WITHDRAWN', label: 'Withdrawn', color: 'border-slate-400/20 bg-slate-400/10 text-slate-500 dark:text-slate-400' },
 ];
 
 export const JobApplicationTracker = () => {
@@ -91,7 +91,6 @@ export const JobApplicationTracker = () => {
       setApplications((prev) =>
         prev.map((a) => (a._id === appId ? { ...a, status: newStatus } : a))
       );
-      // Refresh analytics
       jobApplicationService.getAnalytics().then((res) => {
         if (res.analytics) setAnalytics(res.analytics);
       }).catch(() => {});
@@ -181,29 +180,31 @@ export const JobApplicationTracker = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6 pb-12">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600 font-semibold text-xs border border-indigo-100 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5" /> Module 4D
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1.5">
+                <Briefcase className="w-3 h-3" /> Pipeline
               </span>
-              <span className="text-xs text-slate-500 font-medium">Application Tracker</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Conversion Funnel</span>
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 mt-1">Job Application Tracker</h1>
-            <p className="text-sm text-slate-600 mt-0.5">
-              Organize your job search funnel, schedule follow-ups, and track interview conversions.
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Application Tracker</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Organize interview stages and follow-up schedules.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+            <div className="glass-panel p-1 rounded-xl flex text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setViewMode('KANBAN')}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                  viewMode === 'KANBAN' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'
+                className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                  viewMode === 'KANBAN'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400'
                 }`}
               >
                 Kanban
@@ -211,27 +212,29 @@ export const JobApplicationTracker = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('LIST')}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                  viewMode === 'LIST' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'
+                className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                  viewMode === 'LIST'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400'
                 }`}
               >
-                List View
+                List
               </button>
             </div>
 
             <Link
               to="/career-progress"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+              className="glass-panel px-3 py-2 text-xs font-semibold rounded-xl text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
             >
-              <span>Career Progress</span>
+              Progress
             </Link>
 
             <button
               type="button"
               onClick={openCreateModal}
-              className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 rounded-xl transition shadow-md shadow-indigo-500/20 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Log Application
+              <Plus className="w-3.5 h-3.5" /> Log App
             </button>
           </div>
         </div>
@@ -239,43 +242,43 @@ export const JobApplicationTracker = () => {
         {/* Stats Summary Cards */}
         {analytics && (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Total Logged</span>
-              <p className="text-xl font-black text-slate-900 mt-0.5">{analytics.total}</p>
+            <div className="glass-panel p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</span>
+              <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">{analytics.total}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <span className="text-[11px] font-bold text-blue-600 uppercase">Active Pipeline</span>
-              <p className="text-xl font-black text-blue-700 mt-0.5">{analytics.activeApplications}</p>
+            <div className="glass-panel p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">Active</span>
+              <p className="text-lg font-black text-blue-600 dark:text-blue-400 mt-0.5">{analytics.activeApplications}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <span className="text-[11px] font-bold text-violet-600 uppercase">Interviews</span>
-              <p className="text-xl font-black text-violet-700 mt-0.5">{analytics.interviewCount}</p>
+            <div className="glass-panel p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold text-violet-500 uppercase tracking-wider">Interviews</span>
+              <p className="text-lg font-black text-violet-600 dark:text-violet-400 mt-0.5">{analytics.interviewCount}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <span className="text-[11px] font-bold text-emerald-600 uppercase">Offers</span>
-              <p className="text-xl font-black text-emerald-700 mt-0.5">{analytics.offerCount}</p>
+            <div className="glass-panel p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Offers</span>
+              <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{analytics.offerCount}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <span className="text-[11px] font-bold text-indigo-600 uppercase">Interview Rate</span>
-              <p className="text-xl font-black text-indigo-700 mt-0.5">{analytics.interviewConversionRate}%</p>
+            <div className="glass-panel p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">Conversion</span>
+              <p className="text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5">{analytics.interviewConversionRate}%</p>
             </div>
           </div>
         )}
 
         {/* Reminders Banner (if any) */}
         {reminders && (reminders.upcomingFollowUps?.length > 0 || reminders.overdueFollowUps?.length > 0) && (
-          <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
-            <h4 className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-amber-600" /> Follow-Up Reminders
+          <div className="glass-panel p-3.5 rounded-2xl border border-amber-500/30 space-y-2">
+            <h4 className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5" /> Follow-Up Reminders
             </h4>
             <div className="flex flex-wrap gap-2 text-xs">
               {reminders.overdueFollowUps.map((rem, idx) => (
-                <span key={idx} className="bg-rose-100 text-rose-800 font-semibold px-2.5 py-1 rounded-lg border border-rose-200">
+                <span key={idx} className="bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold px-2.5 py-0.5 rounded-lg border border-rose-500/20 text-[11px]">
                   Overdue: {rem.company} ({rem.jobTitle})
                 </span>
               ))}
               {reminders.upcomingFollowUps.map((rem, idx) => (
-                <span key={idx} className="bg-amber-100 text-amber-800 font-medium px-2.5 py-1 rounded-lg border border-amber-200">
+                <span key={idx} className="bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium px-2.5 py-0.5 rounded-lg border border-amber-500/20 text-[11px]">
                   Upcoming: {rem.company} ({new Date(rem.followUpDate).toLocaleDateString()})
                 </span>
               ))}
@@ -286,47 +289,40 @@ export const JobApplicationTracker = () => {
         {/* Loading State */}
         {isLoading ? (
           <div className="text-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
-            <p className="text-xs text-slate-500 mt-2">Loading your application pipeline...</p>
+            <Loader2 className="w-6 h-6 animate-spin text-indigo-500 mx-auto" />
+            <p className="text-xs text-slate-400 mt-2 font-mono">Loading pipeline...</p>
           </div>
         ) : applications.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
-            <Briefcase className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-semibold text-slate-700 mt-2">No applications tracked yet.</p>
-            <p className="text-xs text-slate-500 mt-0.5 mb-4">Log applications manually or bookmark opportunities in Smart Job Discovery.</p>
-            <Link
-              to="/career-progress"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
-            >
-              <span>Career Progress</span>
-            </Link>
-
+          <div className="glass-panel text-center py-16 rounded-2xl">
+            <Briefcase className="w-8 h-8 text-slate-400 mx-auto" />
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-2">No applications tracked</p>
+            <p className="text-[11px] text-slate-400 mt-0.5 mb-4">Log applications or import from Job Discovery.</p>
             <button
               type="button"
               onClick={openCreateModal}
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition cursor-pointer"
             >
               Add First Application
             </button>
           </div>
         ) : viewMode === 'KANBAN' ? (
           /* KANBAN BOARD */
-          <div className="flex gap-4 overflow-x-auto pb-4">
+          <div className="flex gap-3 overflow-x-auto pb-4">
             {STAGES.map((stage) => {
               const stageApps = applications.filter((a) => a.status === stage.key);
               return (
                 <div
                   key={stage.key}
-                  className="w-72 shrink-0 bg-slate-50/70 border border-slate-200/80 rounded-2xl p-3 flex flex-col max-h-[75vh]"
+                  className="w-72 shrink-0 glass-panel rounded-2xl p-3 flex flex-col max-h-[75vh]"
                 >
-                  <div className="flex items-center justify-between pb-3 px-1">
-                    <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${stage.color}`}>
+                  <div className="flex items-center justify-between pb-2.5 px-1">
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${stage.color}`}>
                       {stage.label}
                     </span>
-                    <span className="text-xs font-semibold text-slate-400">{stageApps.length}</span>
+                    <span className="text-xs font-semibold text-slate-400 font-mono">{stageApps.length}</span>
                   </div>
 
-                  <div className="space-y-2.5 overflow-y-auto flex-1 pr-1">
+                  <div className="space-y-2 overflow-y-auto flex-1 pr-0.5">
                     {stageApps.map((app) => (
                       <div
                         key={app._id}
@@ -338,14 +334,14 @@ export const JobApplicationTracker = () => {
                             openEditModal(app);
                           }
                         }}
-                        className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs hover:border-indigo-300 hover:shadow-xs transition cursor-pointer space-y-2 group"
+                        className="glass-panel p-3 rounded-xl hover:border-indigo-500/40 hover:shadow-xs transition cursor-pointer space-y-1.5 group bg-white/70 dark:bg-slate-800/60"
                       >
                         <div className="flex items-start justify-between gap-1">
-                          <h4 className="text-xs font-bold text-slate-900 leading-snug">{app.jobTitle}</h4>
+                          <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">{app.jobTitle}</h4>
                           <button
                             type="button"
                             onClick={(e) => handleDelete(e, app._id)}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-300 hover:text-rose-600 rounded transition"
+                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 rounded transition"
                             title="Delete"
                             aria-label="Delete application"
                           >
@@ -353,30 +349,29 @@ export const JobApplicationTracker = () => {
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                           <Building className="w-3 h-3 text-slate-400" />
                           <span>{app.company}</span>
                         </div>
 
                         {app.followUpDate && (
-                          <div className="flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100 font-medium">
+                          <div className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 font-medium">
                             <Clock className="w-3 h-3" />
                             <span>Follow-up: {new Date(app.followUpDate).toLocaleDateString()}</span>
                           </div>
                         )}
 
-                        {/* Stage Selector Pill */}
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <div className="pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
                           <select
                             aria-label="Change application stage"
                             value={app.status}
                             onClick={(e) => e.stopPropagation()}
                             onChange={(e) => handleStatusChange(app._id, e.target.value)}
-                            className="text-[10px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none"
+                            className="text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/60 border border-slate-200/80 dark:border-white/10 rounded-lg px-2 py-0.5 text-slate-700 dark:text-slate-200 focus:outline-none"
                           >
                             {STAGES.map((s) => (
                               <option key={s.key} value={s.key}>
-                                Move to: {s.label}
+                                {s.label}
                               </option>
                             ))}
                           </select>
@@ -387,7 +382,7 @@ export const JobApplicationTracker = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-slate-400 hover:text-indigo-600"
+                              className="text-slate-400 hover:text-indigo-500"
                               aria-label="Open application link"
                             >
                               <ExternalLink className="w-3 h-3" />
@@ -403,43 +398,43 @@ export const JobApplicationTracker = () => {
           </div>
         ) : (
           /* TABLE LIST VIEW */
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="glass-panel rounded-2xl overflow-hidden shadow-xs">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
-                  <th className="py-3 px-4">Company</th>
-                  <th className="py-3 px-4">Job Title</th>
-                  <th className="py-3 px-4">Stage</th>
-                  <th className="py-3 px-4">Follow-Up</th>
-                  <th className="py-3 px-4">Applied Date</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="border-b border-slate-200/80 dark:border-white/10 text-slate-400 font-bold uppercase text-[10px]">
+                  <th className="py-2.5 px-4">Company</th>
+                  <th className="py-2.5 px-4">Job Title</th>
+                  <th className="py-2.5 px-4">Stage</th>
+                  <th className="py-2.5 px-4">Follow-Up</th>
+                  <th className="py-2.5 px-4">Applied</th>
+                  <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                 {applications.map((app) => (
-                  <tr key={app._id} className="hover:bg-slate-50/60 transition cursor-pointer" onClick={() => openEditModal(app)}>
-                    <td className="py-3 px-4 font-bold text-slate-900">{app.company}</td>
-                    <td className="py-3 px-4 text-slate-700">{app.jobTitle}</td>
-                    <td className="py-3 px-4">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  <tr key={app._id} className="hover:bg-slate-50/50 dark:hover:bg-white/5 transition cursor-pointer" onClick={() => openEditModal(app)}>
+                    <td className="py-2.5 px-4 font-bold text-slate-900 dark:text-white">{app.company}</td>
+                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300">{app.jobTitle}</td>
+                    <td className="py-2.5 px-4">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300">
                         {app.status}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-500">
+                    <td className="py-2.5 px-4 text-slate-500 dark:text-slate-400">
                       {app.followUpDate ? new Date(app.followUpDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className="py-3 px-4 text-slate-500">
+                    <td className="py-2.5 px-4 text-slate-500 dark:text-slate-400">
                       {new Date(app.applicationDate || app.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={(e) => handleDelete(e, app._id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded"
+                        className="p-1 text-slate-400 hover:text-rose-500 rounded"
                         title="Delete"
                         aria-label="Delete application"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </td>
                   </tr>
@@ -451,16 +446,16 @@ export const JobApplicationTracker = () => {
 
         {/* Create / Edit Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-base font-bold text-slate-900">
-                  {selectedApp ? 'Edit Application Record' : 'Track New Application'}
+          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="glass-panel-elevated rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {selectedApp ? 'Edit Application' : 'Log Application'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
                   aria-label="Close application modal"
                 >
                   <X className="w-5 h-5" />
@@ -470,7 +465,7 @@ export const JobApplicationTracker = () => {
               <form onSubmit={handleFormSubmit} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="app-company-name" className="block text-xs font-semibold text-slate-700 mb-1">Company *</label>
+                    <label htmlFor="app-company-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Company *</label>
                     <input
                       id="app-company-name"
                       type="text"
@@ -478,12 +473,12 @@ export const JobApplicationTracker = () => {
                       value={form.company}
                       onChange={(e) => setForm({ ...form, company: e.target.value })}
                       placeholder="e.g. Stripe"
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                      className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="app-job-title" className="block text-xs font-semibold text-slate-700 mb-1">Job Title *</label>
+                    <label htmlFor="app-job-title" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Job Title *</label>
                     <input
                       id="app-job-title"
                       type="text"
@@ -491,20 +486,20 @@ export const JobApplicationTracker = () => {
                       value={form.jobTitle}
                       onChange={(e) => setForm({ ...form, jobTitle: e.target.value })}
                       placeholder="e.g. Full Stack Developer"
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                      className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="app-stage-select" className="block text-xs font-semibold text-slate-700 mb-1">Current Stage</label>
+                    <label htmlFor="app-stage-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Stage</label>
                     <select
                       id="app-stage-select"
                       aria-label="Current Stage"
                       value={form.status}
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl bg-white"
+                      className="w-full text-xs p-2.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     >
                       {STAGES.map((s) => (
                         <option key={s.key} value={s.key}>
@@ -515,64 +510,64 @@ export const JobApplicationTracker = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="app-followup-date" className="block text-xs font-semibold text-slate-700 mb-1">Follow-Up Date</label>
+                    <label htmlFor="app-followup-date" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Follow-Up</label>
                     <input
                       id="app-followup-date"
                       type="date"
                       value={form.followUpDate}
                       onChange={(e) => setForm({ ...form, followUpDate: e.target.value })}
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                      className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="app-location" className="block text-xs font-semibold text-slate-700 mb-1">Location / Workplace</label>
+                    <label htmlFor="app-location" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Location</label>
                     <input
                       id="app-location"
                       type="text"
                       value={form.location}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
-                      placeholder="e.g. Remote / New York"
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                      placeholder="e.g. Remote"
+                      className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="app-salary" className="block text-xs font-semibold text-slate-700 mb-1">Salary / Compensation</label>
+                    <label htmlFor="app-salary" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Compensation</label>
                     <input
                       id="app-salary"
                       type="text"
                       value={form.salary}
                       onChange={(e) => setForm({ ...form, salary: e.target.value })}
-                      placeholder="e.g. $110,000"
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                      placeholder="e.g. $120,000"
+                      className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="app-url" className="block text-xs font-semibold text-slate-700 mb-1">Application URL</label>
+                  <label htmlFor="app-url" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Application URL</label>
                   <input
                     id="app-url"
                     type="url"
                     value={form.applicationUrl}
                     onChange={(e) => setForm({ ...form, applicationUrl: e.target.value })}
-                    placeholder="https://company.com/jobs/123"
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                    placeholder="https://..."
+                    className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="app-notes" className="block text-xs font-semibold text-slate-700 mb-1">Notes & Follow-up Details</label>
+                  <label htmlFor="app-notes" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Notes</label>
                   <textarea
                     id="app-notes"
                     rows={3}
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    placeholder="Recruiter contact, interview round takeaways, questions asked..."
-                    className="w-full text-xs p-2.5 border border-slate-200 rounded-xl"
+                    placeholder="Interview feedback, recruiter notes..."
+                    className="w-full text-xs p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 rounded-xl text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -580,15 +575,15 @@ export const JobApplicationTracker = () => {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition shadow-sm cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition shadow-xs cursor-pointer"
                   >
-                    {selectedApp ? 'Save Changes' : 'Track Application'}
+                    {selectedApp ? 'Save Changes' : 'Track'}
                   </button>
                 </div>
               </form>

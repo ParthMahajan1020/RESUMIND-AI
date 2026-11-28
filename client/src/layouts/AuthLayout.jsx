@@ -119,9 +119,12 @@ export const AuthLayout = ({ children, title, subtitle }) => {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-white dark:bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl dark:shadow-none"
+            className="glass-panel-elevated rounded-3xl p-6 sm:p-8 bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 shadow-2xl relative backdrop-blur-xl"
           >
-            {children}
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative z-10">
+              {children}
+            </div>
           </motion.div>
         </div>
       </div>

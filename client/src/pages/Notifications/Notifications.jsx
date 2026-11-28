@@ -168,8 +168,8 @@ export const Notifications = () => {
             </p>
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 text-center border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+          <div className="glass-panel rounded-3xl p-12 text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto border border-indigo-500/20">
               <Inbox className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -187,8 +187,8 @@ export const Notifications = () => {
                 onClick={() => !notif.isRead && handleMarkAsRead(notif._id)}
                 className={`group p-4 sm:p-5 rounded-2xl border transition-all duration-150 flex items-start justify-between gap-4 cursor-pointer ${
                   notif.isRead
-                    ? 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 opacity-80 hover:opacity-100 hover:border-slate-300 dark:hover:border-slate-700'
-                    : 'bg-indigo-50/40 dark:bg-indigo-950/20 border-indigo-200/70 dark:border-indigo-900/60 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-800'
+                    ? 'glass-panel opacity-80 hover:opacity-100 hover:border-indigo-500/30'
+                    : 'glass-panel-elevated border-indigo-500/30 shadow-xs hover:border-indigo-500/50'
                 }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">

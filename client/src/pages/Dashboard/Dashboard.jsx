@@ -4,7 +4,6 @@ import {
   FileText,
   Award,
   Video,
-  TrendingUp,
   Sparkles,
   ShieldCheck,
   ArrowRight,
@@ -13,33 +12,35 @@ import {
   Send,
   Layers,
   Building2,
-  CheckCircle2,
-  ChevronRight,
-  PlayCircle,
-  Zap,
+  TrendingUp,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useTheme } from '../../hooks/useTheme.js';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import StatCard from '../../components/dashboard/StatCard.jsx';
 import FeatureCard from '../../components/dashboard/FeatureCard.jsx';
 import ResumeUploadCard from '../../components/dashboard/ResumeUploadCard.jsx';
 import RecentActivity from '../../components/dashboard/RecentActivity.jsx';
+import MetricRing from '../../components/visual/MetricRing.jsx';
+import CareerPathVisualizer from '../../components/visual/CareerPathVisualizer.jsx';
+import SkillRadarGraph from '../../components/visual/SkillRadarGraph.jsx';
 import resumeService from '../../services/resumeService.js';
 import careerProgressService from '../../services/careerProgressService.js';
 import jobApplicationService from '../../services/jobApplicationService.js';
+import { recruiterSimulatorService } from '../../services/recruiterSimulatorService.js';
 
 export const Dashboard = () => {
   const { user } = useAuth();
-  const [stats, setStats] = useState({
-    resumesUploaded: 0,
-    resumeAnalyses: 0,
-    jobMatches: 0,
-    interviewSessions: 0,
-  });
+  const { theme } = useTheme();
+  const isDark = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const [stats, setStats] = useState({ resumesUploaded: 0 });
   const [careerOverview, setCareerOverview] = useState(null);
   const [resumes, setResumes] = useState([]);
   const [applicationStats, setApplicationStats] = useState({ total: 0, interviewRate: 0 });
+  const [hasRecruiterScreen, setHasRecruiterScreen] = useState(false);
+  const [radarSkills, setRadarSkills] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,7 +50,9 @@ export const Dashboard = () => {
       resumeService.getHistory(),
       careerProgressService.getOverview(),
       jobApplicationService.getAnalytics ? jobApplicationService.getAnalytics().catch(() => null) : Promise.resolve(null),
-    ]).then(([statsData, historyData, progressData, appAnalyticsData]) => {
+      recruiterSimulatorService.getReviews ? recruiterSimulatorService.getReviews().catch(() => ({ reviews: [] })) : Promise.resolve(null),
+      careerProgressService.getSkillProgress ? careerProgressService.getSkillProgress().catch(() => ({ skillTrends: [] })) : Promise.resolve(null),
+    ]).then(([statsData, historyData, progressData, appAnalyticsData, reviewsData, skillsData]) => {
       if (!isMounted) return;
       if (statsData.status === 'fulfilled' && statsData.value?.success) {
         setStats(statsData.value.stats);
@@ -63,6 +66,16 @@ export const Dashboard = () => {
       if (appAnalyticsData.status === 'fulfilled' && appAnalyticsData.value?.success) {
         setApplicationStats(appAnalyticsData.value.analytics || { total: 0, interviewRate: 0 });
       }
+      if (reviewsData.status === 'fulfilled' && reviewsData.value?.reviews?.length > 0) {
+        setHasRecruiterScreen(true);
+      }
+      if (skillsData.status === 'fulfilled' && skillsData.value?.skillTrends?.length >= 3) {
+        const mapped = skillsData.value.skillTrends.slice(0, 6).map((s) => ({
+          subject: s.skill,
+          value: s.score,
+        }));
+        setRadarSkills(mapped);
+      }
       setLoading(false);
     });
 
@@ -74,163 +87,107 @@ export const Dashboard = () => {
   const latestResume = resumes.length > 0 ? resumes[0] : null;
   const readinessScore = careerOverview?.careerReadinessScore || 0;
 
-  // Determine Next Best Action
+  // Next Best Action (Single punchy line with 1-click CTA)
   const getNextAction = () => {
     if (resumes.length === 0) {
       return {
-        title: 'Upload your primary resume',
-        desc: 'Unlock automated ATS scoring, recruiter screenings, and tailored roadmaps.',
+        title: 'Upload primary resume',
         cta: 'Upload Resume',
         link: '/resume-analysis',
-        icon: FileText,
       };
     }
     if (!careerOverview?.verifiedSkillsCount || careerOverview.verifiedSkillsCount === 0) {
       return {
-        title: 'Benchmark your claimed skills',
-        desc: 'Take an adaptive technical quiz to earn verified competency badges.',
+        title: 'Benchmark technical competencies',
         cta: 'Verify Skills',
         link: '/skill-lab',
-        icon: ShieldCheck,
       };
     }
     if (!careerOverview?.totalInterviewsCompleted || careerOverview.totalInterviewsCompleted === 0) {
       return {
-        title: 'Practice mock technical interview',
-        desc: 'Complete an interactive Bar Raiser session with real-time AI feedback.',
+        title: 'Practice Bar-Raiser mock interview',
         cta: 'Start Interview',
         link: '/interview',
-        icon: Video,
       };
     }
     return {
-      title: 'Run AI Recruiter Screening',
-      desc: 'Test your resume against 6-second recruiter scans and eliminate red flags.',
+      title: 'Simulate recruiter screening for target role',
       cta: 'Simulate Recruiter',
       link: '/recruiter-simulator',
-      icon: UserCheck,
     };
   };
 
   const nextAction = getNextAction();
 
-  // Workflow Pipeline Stages
-  const pipelineSteps = [
-    {
-      label: 'Resume Ingest',
-      status: resumes.length > 0 ? 'COMPLETED' : 'PENDING',
-      subtext: resumes.length > 0 ? `${resumes.length} active` : 'Needs upload',
-      link: '/resume-analysis',
-      icon: FileText,
-    },
-    {
-      label: 'ATS Audit',
-      status: resumes.length > 0 ? 'COMPLETED' : 'PENDING',
-      subtext: resumes.length > 0 ? 'Diagnostics ready' : 'Awaiting file',
-      link: '/resume-analysis',
-      icon: Sparkles,
-    },
-    {
-      label: 'Skill Benchmark',
-      status: (careerOverview?.verifiedSkillsCount || 0) > 0 ? 'COMPLETED' : 'IN_PROGRESS',
-      subtext: `${careerOverview?.verifiedSkillsCount || 0} badges earned`,
-      link: '/skill-lab',
-      icon: Award,
-    },
-    {
-      label: 'Recruiter Sim',
-      status: 'AVAILABLE',
-      subtext: 'Screening ready',
-      link: '/recruiter-simulator',
-      icon: UserCheck,
-    },
-    {
-      label: 'Applications',
-      status: applicationStats.total > 0 ? 'COMPLETED' : 'IN_PROGRESS',
-      subtext: `${applicationStats.total} tracked`,
-      link: '/applications',
-      icon: Layers,
-    },
-  ];
-
   const featureCards = [
     {
-      title: 'Resume Intelligence',
-      description: 'Audit resume against ATS benchmarks and fix missing keywords.',
+      title: 'Resume ATS',
+      description: 'Instant 60-metric audit',
       icon: FileText,
-      status: 'Active',
       link: '/resume-analysis',
-      actionLabel: 'Audit ATS',
+      actionLabel: 'Audit',
       color: 'from-blue-500 to-indigo-600',
     },
     {
-      title: 'AI Recruiter Simulator',
-      description: 'Experience 6-second recruiter scans and actionable fix suggestions.',
+      title: 'Recruiter Sim',
+      description: '6-second hiring scan',
       icon: UserCheck,
-      status: 'Active',
       link: '/recruiter-simulator',
       actionLabel: 'Simulate',
       color: 'from-rose-500 to-orange-600',
     },
     {
-      title: 'Smart Job Discovery',
-      description: 'Discover vetted roles with live profile compatibility scoring.',
+      title: 'Job Discovery',
+      description: 'Vetted role matches',
       icon: Compass,
-      status: 'Active',
       link: '/jobs',
-      actionLabel: 'Find Jobs',
+      actionLabel: 'Discover',
       color: 'from-cyan-500 to-blue-600',
     },
     {
-      title: 'AI Application Assistant',
-      description: 'Generate cover letters, recruiter pitches, and STAR answers.',
+      title: 'Application AI',
+      description: 'Targeted pitches & cover',
       icon: Send,
-      status: 'Active',
       link: '/application-assistant',
-      actionLabel: 'Draft Assets',
+      actionLabel: 'Draft',
       color: 'from-teal-500 to-emerald-600',
     },
     {
-      title: 'Application Pipeline',
-      description: 'Visual Kanban tracker for applications, rounds, and follow-ups.',
+      title: 'Pipeline Kanban',
+      description: 'Funnel & interview dates',
       icon: Layers,
-      status: 'Active',
       link: '/applications',
-      actionLabel: 'Kanban Board',
+      actionLabel: 'Funnel',
       color: 'from-indigo-500 to-blue-600',
     },
     {
-      title: 'Skill Verification Lab',
-      description: 'Validate claimed proficiencies with timed diagnostic tests.',
+      title: 'Skill Lab',
+      description: 'Timed proof-of-work tests',
       icon: Award,
-      status: 'Active',
       link: '/skill-lab',
-      actionLabel: 'Test Skills',
+      actionLabel: 'Benchmark',
       color: 'from-violet-500 to-purple-600',
     },
     {
-      title: 'AI Interview Room',
-      description: 'Interactive multi-turn technical and behavioral mock sessions.',
+      title: 'Interview Room',
+      description: 'Bar-Raiser mock sessions',
       icon: Video,
-      status: 'Active',
       link: '/interview',
-      actionLabel: 'Practice Now',
+      actionLabel: 'Practice',
       color: 'from-purple-500 to-pink-600',
     },
     {
       title: 'Career Roadmap',
-      description: 'Step-by-step milestone tracking personalized to target jobs.',
+      description: 'Milestone progression path',
       icon: TrendingUp,
-      status: 'Active',
       link: '/career-roadmap',
-      actionLabel: 'View Path',
+      actionLabel: 'Roadmap',
       color: 'from-emerald-500 to-teal-600',
     },
     {
-      title: 'Company Intelligence',
-      description: 'Employer tech stacks, interview questions, and reverse queries.',
+      title: 'Company Intel',
+      description: 'Employer stack & questions',
       icon: Building2,
-      status: 'Active',
       link: '/company-intelligence',
       actionLabel: 'Research',
       color: 'from-violet-500 to-indigo-600',
@@ -239,209 +196,156 @@ export const Dashboard = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Modern SaaS Hero Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white border border-slate-800 shadow-xl"
-        >
-          {/* Subtle background glow */}
-          <div className="absolute -right-20 -top-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-bold border border-indigo-400/20">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                <span>AI Career Intelligence</span>
-                <span className="w-1 h-1 rounded-full bg-indigo-400" />
-                <span className="text-slate-300 font-normal">
-                  {user?.targetRole || 'Full Stack Engineer'}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                Your Career. Your Progress.
-              </h1>
-
-              <p className="text-xs sm:text-sm text-slate-300 font-normal max-w-xl leading-relaxed">
-                Welcome, <span className="font-bold text-white">{user?.fullName || 'Candidate'}</span>. Benchmark skills, simulate recruiter reviews, and track your pipeline.
-              </p>
+      <div className="space-y-6 max-w-7xl mx-auto">
+        {/* Top Hero Composition: Gauge + Next Action Banner */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Circular Readiness Index Gauge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3 }}
+            className="lg:col-span-4 glass-panel-elevated rounded-3xl p-6 flex flex-col items-center justify-between text-center space-y-4"
+          >
+            <div className="w-full flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                Readiness Index
+              </span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Live Metric
+              </span>
             </div>
 
-            {/* Circular Readiness Gauge Card */}
+            <MetricRing score={readinessScore} size={150} label="Readiness" color="indigo" />
+
             <Link
               to="/career-progress"
-              className="group shrink-0 flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md transition-all duration-150 cursor-pointer self-start md:self-auto"
+              className="w-full py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-900/60 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <div className="relative w-16 h-16 flex items-center justify-center">
-                {/* SVG circular progress ring */}
-                <svg className="w-16 h-16 transform -rotate-90">
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    className="text-white/10"
-                    fill="transparent"
-                  />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeDasharray={163.36}
-                    strokeDashoffset={163.36 - (163.36 * readinessScore) / 100}
-                    className="text-indigo-400 transition-all duration-700 ease-out"
-                    strokeLinecap="round"
-                    fill="transparent"
-                  />
-                </svg>
-                <span className="absolute text-sm font-black text-white">
-                  {readinessScore}%
-                </span>
-              </div>
+              <span>View Progress Breakdown</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </motion.div>
 
-              <div className="space-y-0.5">
-                <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider block">
-                  Readiness Index
+          {/* Right Hero: Welcome Banner + Radar Breakdown + Next Action */}
+          <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
+            <div className="glass-panel-elevated rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="space-y-1.5 text-center sm:text-left">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" />
+                  {user?.targetRole || 'Full Stack Engineer'}
                 </span>
-                <p className="text-xs font-semibold text-slate-200 group-hover:text-white flex items-center gap-1">
-                  View Analytics <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  Welcome back, {user?.fullName?.split(' ')[0] || 'Candidate'}
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Real-time career intelligence & interview readiness engine.
                 </p>
               </div>
-            </Link>
-          </div>
-        </motion.div>
 
-        {/* Interactive Career Journey Diagram */}
-        <div className="bg-white dark:bg-slate-900/90 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              Career Journey Pipeline
-            </h2>
-            <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-              Interactive Workflow
+              {/* Action Banner */}
+              <div className="p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 flex items-center gap-3 shrink-0">
+                <div className="text-right hidden sm:block">
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase block">
+                    Next Recommended
+                  </span>
+                  <span className="text-xs font-black text-slate-900 dark:text-white block truncate max-w-[200px]">
+                    {nextAction.title}
+                  </span>
+                </div>
+                <Link
+                  to={nextAction.link}
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/25 flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  <span>{nextAction.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Micro KPI Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <StatCard
+                title="Resumes"
+                value={loading ? '...' : stats.resumesUploaded}
+                subtitle="ATS Synced"
+                trend="+100%"
+                icon={FileText}
+                color="indigo"
+              />
+              <StatCard
+                title="Verified"
+                value={careerOverview?.verifiedSkillsCount || 0}
+                subtitle="Lab Badges"
+                trend="Benchmarked"
+                icon={ShieldCheck}
+                color="violet"
+              />
+              <StatCard
+                title="Interview"
+                value={
+                  careerOverview?.averageInterviewScore != null
+                    ? `${careerOverview.averageInterviewScore}%`
+                    : '—'
+                }
+                subtitle={`${careerOverview?.totalInterviewsCompleted || 0} Sessions`}
+                trend="Bar-Raiser"
+                icon={Video}
+                color="emerald"
+              />
+              <StatCard
+                title="Pipeline"
+                value={applicationStats.total}
+                subtitle="Tracked"
+                trend={`${applicationStats.interviewRate}% Intv`}
+                icon={Layers}
+                color="amber"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Career Journey Visual Pipeline */}
+        <div className="glass-panel-elevated rounded-3xl p-5 space-y-3">
+          <div className="flex items-center justify-between pb-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Autonomous Career Pipeline
+            </span>
+            <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+              Interactive Nodes
             </span>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {pipelineSteps.map((step, idx) => {
-              const Icon = step.icon;
-              const isDone = step.status === 'COMPLETED';
-              return (
-                <Link
-                  key={step.label}
-                  to={step.link}
-                  className={`group relative p-3 rounded-xl border transition-all duration-150 flex flex-col justify-between ${
-                    isDone
-                      ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-indigo-200/70 dark:border-indigo-900/40 hover:border-indigo-300'
-                      : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800/70 hover:border-slate-300 dark:hover:border-slate-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-                      0{idx + 1}
-                    </span>
-                    {isDone ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                    ) : (
-                      <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-                    )}
-                  </div>
-
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400" />
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-                        {step.label}
-                      </p>
-                    </div>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                      {step.subtext}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <CareerPathVisualizer
+            hasResume={resumes.length > 0}
+            verifiedSkillsCount={careerOverview?.verifiedSkillsCount || 0}
+            interviewRating={careerOverview?.averageInterviewScore || 0}
+            hasRecruiterScreen={hasRecruiterScreen}
+            applicationCount={applicationStats.total}
+          />
         </div>
 
-        {/* Smart Next Best Action Bar */}
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-950/30 dark:to-violet-950/20 border border-indigo-200/60 dark:border-indigo-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs shadow-indigo-600/30">
-              <PlayCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider block">
-                Recommended Next Step
+        {/* Split Section: Skill Competency Radar + Resume Asset + Recent Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Skill Radar Diagram */}
+          <div className="lg:col-span-4 glass-panel-elevated rounded-3xl p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                Competency Radar
               </span>
-              <p className="text-xs font-bold text-slate-900 dark:text-white">
-                {nextAction.title}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {nextAction.desc}
-              </p>
+              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                {radarSkills ? 'Verified Data' : 'Benchmark'}
+              </span>
             </div>
+            <SkillRadarGraph data={radarSkills || undefined} isDark={isDark} />
+            <Link
+              to="/skill-lab"
+              className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center justify-center gap-1 pt-1"
+            >
+              Verify More Skills in Lab <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
 
-          <Link
-            to={nextAction.link}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500 shadow-md shadow-indigo-600/20 flex items-center gap-1.5 transition-all self-end sm:self-auto shrink-0 cursor-pointer"
-          >
-            <span>{nextAction.cta}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* Statistics Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Resumes Uploaded"
-            value={loading ? '...' : stats.resumesUploaded}
-            subtitle="Verified documents"
-            trend="+100% indexed"
-            icon={FileText}
-            color="indigo"
-          />
-          <StatCard
-            title="Verified Skills"
-            value={careerOverview?.verifiedSkillsCount || 0}
-            subtitle="Benchmark tested"
-            trend="Lab certified"
-            icon={ShieldCheck}
-            color="violet"
-          />
-          <StatCard
-            title="Interview Rating"
-            value={
-              careerOverview?.averageInterviewScore != null
-                ? `${careerOverview.averageInterviewScore}%`
-                : '—'
-            }
-            subtitle={`${careerOverview?.totalInterviewsCompleted || 0} mock sessions`}
-            trend="Bar-Raiser"
-            icon={Video}
-            color="emerald"
-          />
-          <StatCard
-            title="Active Applications"
-            value={applicationStats.total}
-            subtitle="Kanban pipeline"
-            trend={`${applicationStats.interviewRate}% interview`}
-            icon={Layers}
-            color="amber"
-          />
-        </div>
-
-        {/* Split Section: Resume Card & Recent Activity */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
+          {/* Resume Upload Card */}
+          <div className="lg:col-span-5">
             <ResumeUploadCard
               latestResume={latestResume}
               count={resumes.length}
@@ -452,25 +356,25 @@ export const Dashboard = () => {
               }}
             />
           </div>
-          <div>
+
+          {/* Recent Activity */}
+          <div className="lg:col-span-3">
             <RecentActivity resumes={resumes} />
           </div>
         </div>
 
-        {/* Career Intelligence Modules Grid */}
+        {/* Compact AI Career Modules Grid (Minimal Text, Clean Icons) */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                AI Career Modules
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Specialized screening, preparation, and discovery engines.
-              </p>
-            </div>
+          <div className="flex items-center justify-between pb-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Specialized AI Engines
+            </span>
+            <span className="text-[10px] font-bold text-slate-400">
+              9 Connected Modules
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {featureCards.map((feature) => (
               <FeatureCard key={feature.title} {...feature} />
             ))}

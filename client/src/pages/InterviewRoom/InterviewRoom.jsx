@@ -10,11 +10,14 @@ import {
   ChevronRight,
   RotateCcw,
   Lightbulb,
+  Mic,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import interviewService from '../../services/interviewService.js';
 import resumeService from '../../services/resumeService.js';
 import jobMatchService from '../../services/jobMatchService.js';
+import { MetricRing } from '../../components/visual/MetricRing.jsx';
+import { AudioWaveVisualizer } from '../../components/visual/AudioWaveVisualizer.jsx';
 
 export const InterviewRoom = () => {
   // View states: 'SETUP' | 'ACTIVE' | 'REPORT'
@@ -180,20 +183,17 @@ export const InterviewRoom = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-slate-200/80 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pb-4 border-b border-slate-200/60 dark:border-slate-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold w-fit mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Phase 3B: AI Mock Interview Room</span>
+            <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold w-fit mb-1.5">
+              <Mic className="w-3.5 h-3.5 text-indigo-500" />
+              <span>AI Bar Raiser Simulation</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               AI Interview Room
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Engage in multi-turn mock interview simulations with a simulated Bar Raiser hiring manager. Get question-by-question critiques and model answers.
-            </p>
+            </h1>
           </div>
 
           {viewState !== 'SETUP' && (
@@ -204,9 +204,9 @@ export const InterviewRoom = () => {
                 setActiveInterview(null);
                 setCompletedReport(null);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+              <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
               <span>Interview Setup</span>
             </button>
           )}
@@ -218,19 +218,17 @@ export const InterviewRoom = () => {
         {viewState === 'SETUP' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             {/* Setup Form */}
-            <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                  Configure Interview Simulation
+            <div className="lg:col-span-2 glass-panel p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Video className="w-4 h-4 text-indigo-500" />
+                  <span>Configure Simulation</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  The AI interviewer will adapt its questions to your resume context and chosen target role.
-                </p>
               </div>
 
               {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
@@ -238,10 +236,10 @@ export const InterviewRoom = () => {
               <form onSubmit={handleStartInterview} className="space-y-4">
                 {/* Target Role Selector */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-2">
-                    Target Job Role
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-2">
+                    Target Role
                   </label>
-                  <div className="flex flex-wrap gap-2 mb-2">
+                  <div className="flex flex-wrap gap-1.5 mb-2">
                     {[
                       'Full Stack Developer',
                       'Frontend Developer',
@@ -257,10 +255,10 @@ export const InterviewRoom = () => {
                           setTargetRole(role);
                           setCustomRole('');
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                           targetRole === role && !customRole
-                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
+                            ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                            : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                         }`}
                       >
                         {role}
@@ -273,20 +271,20 @@ export const InterviewRoom = () => {
                     value={customRole}
                     onChange={(e) => setCustomRole(e.target.value)}
                     placeholder="Or enter custom role (e.g. Lead Distributed Systems Engineer)..."
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
                 {/* Experience Level & Type & Difficulty */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Experience Level
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Experience
                     </label>
                     <select
                       value={experienceLevel}
                       onChange={(e) => setExperienceLevel(e.target.value)}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="Entry-Level">Entry-Level (0-2 yrs)</option>
                       <option value="Mid-Level">Mid-Level (2-5 yrs)</option>
@@ -296,13 +294,13 @@ export const InterviewRoom = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Interview Type
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Type
                     </label>
                     <select
                       value={interviewType}
                       onChange={(e) => setInterviewType(e.target.value)}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="Technical">Technical (Coding & Arch)</option>
                       <option value="Behavioral">Behavioral (STAR Method)</option>
@@ -313,13 +311,13 @@ export const InterviewRoom = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Difficulty Level
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Difficulty
                     </label>
                     <select
                       value={difficulty}
                       onChange={(e) => setDifficulty(e.target.value)}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="Easy">Easy (Conversational)</option>
                       <option value="Moderate">Moderate (Standard)</option>
@@ -329,15 +327,15 @@ export const InterviewRoom = () => {
                 </div>
 
                 {/* Question Count & Contexts */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                       Question Count
                     </label>
                     <select
                       value={targetQuestionCount}
                       onChange={(e) => setTargetQuestionCount(Number(e.target.value))}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value={3}>3 Questions (Quick Practice)</option>
                       <option value={5}>5 Questions (Standard)</option>
@@ -346,13 +344,13 @@ export const InterviewRoom = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                       Resume Context
                     </label>
                     <select
                       value={selectedResumeId}
                       onChange={(e) => setSelectedResumeId(e.target.value)}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="">General Interview</option>
                       {resumes.map((r) => (
@@ -364,13 +362,13 @@ export const InterviewRoom = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Target Job Context (Optional)
+                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      Target Job Context
                     </label>
                     <select
                       value={selectedJobMatchId}
                       onChange={(e) => setSelectedJobMatchId(e.target.value)}
-                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white"
+                      className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="">No specific job</option>
                       {jobMatches.map((jm) => (
@@ -382,20 +380,20 @@ export const InterviewRoom = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 flex justify-end">
+                <div className="pt-2 flex justify-end">
                   <button
                     type="submit"
                     disabled={isStarting}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm disabled:opacity-50 transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm cursor-pointer disabled:opacity-50 transition-all"
                   >
                     {isStarting ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Initializing Bar Raiser Session...</span>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Initializing Room...</span>
                       </>
                     ) : (
                       <>
-                        <Video className="w-4 h-4" />
+                        <Sparkles className="w-3.5 h-3.5" />
                         <span>Enter Interview Room</span>
                       </>
                     )}
@@ -405,38 +403,38 @@ export const InterviewRoom = () => {
             </div>
 
             {/* Past Interview History */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="glass-panel p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Past Mock Interviews
+                <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Past Sessions
                 </h3>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                   {pastInterviews.length}
                 </span>
               </div>
 
               {pastInterviews.length === 0 ? (
                 <div className="py-8 text-center text-slate-400 space-y-2">
-                  <Video className="w-8 h-8 mx-auto text-slate-300" />
-                  <p className="text-xs">No mock interviews completed yet.</p>
+                  <Video className="w-7 h-7 mx-auto text-slate-300 dark:text-slate-700" />
+                  <p className="text-xs">No mock interviews completed</p>
                 </div>
               ) : (
-                <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                <div className="space-y-1.5 max-h-[360px] overflow-y-auto pr-1">
                   {pastInterviews.map((item) => (
                     <div
                       key={item._id}
                       onClick={() => handleViewReport(item._id)}
-                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50/40 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                           {item.targetRole}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[10px] text-slate-500">
                           {item.interviewType} • {new Date(item.createdAt).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         {item.overallScore !== null ? (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${getScoreColor(
@@ -446,7 +444,7 @@ export const InterviewRoom = () => {
                             {item.overallScore}%
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600">
                             In Progress
                           </span>
                         )}
@@ -464,34 +462,39 @@ export const InterviewRoom = () => {
         {/* VIEW 2: ACTIVE MULTI-TURN INTERVIEW ROOM                 */}
         {/* ======================================================== */}
         {viewState === 'ACTIVE' && activeInterview && (
-          <div className="max-w-3xl mx-auto space-y-6">
-            {/* Session Status Header */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Live Session: {activeInterview.targetRole}
+          <div className="max-w-3xl mx-auto space-y-5">
+            {/* Session Status Header with AudioWaveVisualizer */}
+            <div className="glass-panel p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <div>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                    {activeInterview.targetRole}
                   </h3>
+                  <p className="text-[10px] text-slate-500">
+                    {activeInterview.interviewType} • Q{activeInterview.currentQuestionIndex + 1} of{' '}
+                    {activeInterview.targetQuestionCount}
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  {activeInterview.interviewType} • Question {activeInterview.currentQuestionIndex + 1} of{' '}
-                  {activeInterview.targetQuestionCount}
-                </p>
+              </div>
+
+              {/* Real-time Voice Audio Visualizer */}
+              <div className="hidden sm:block">
+                <AudioWaveVisualizer isSpeaking={isSubmittingAnswer} />
               </div>
 
               <button
                 type="button"
                 onClick={() => handleCompleteEvaluation()}
                 disabled={isCompleting}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
               >
                 {isCompleting ? (
                   <span className="flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Evaluating...
                   </span>
                 ) : (
-                  <span>Conclude Early</span>
+                  <span>Conclude</span>
                 )}
               </button>
             </div>
@@ -506,10 +509,10 @@ export const InterviewRoom = () => {
                   <div key={idx} className="space-y-3">
                     {/* Interviewer Message Bubble */}
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm text-xs font-bold">
+                      <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs text-xs font-bold">
                         AI
                       </div>
-                      <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs max-w-2xl text-xs sm:text-sm text-slate-800 leading-relaxed font-medium space-y-1">
+                      <div className="glass-panel p-4 max-w-2xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium space-y-1">
                         <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                           <span>Question #{exch.questionNumber}</span>
                           <span>{exch.category}</span>
@@ -521,13 +524,13 @@ export const InterviewRoom = () => {
                     {/* Candidate Answer Bubble (if answered) */}
                     {exch.candidateAnswer && (
                       <div className="flex items-start justify-end gap-3">
-                        <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200/80 shadow-xs max-w-2xl text-xs sm:text-sm text-indigo-950 leading-relaxed font-normal">
-                          <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider mb-1">
+                        <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 max-w-2xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                          <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1">
                             Your Response
                           </p>
                           <p className="whitespace-pre-wrap">{exch.candidateAnswer}</p>
                         </div>
-                        <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 font-bold text-xs">
+                        <div className="w-7 h-7 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center shrink-0 font-bold text-xs">
                           You
                         </div>
                       </div>
@@ -540,37 +543,34 @@ export const InterviewRoom = () => {
             {/* Active Question Input Area */}
             {activeInterview.exchanges[activeInterview.currentQuestionIndex] &&
               !activeInterview.exchanges[activeInterview.currentQuestionIndex].candidateAnswer && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                <div className="glass-panel p-5 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <span>Draft Your Response</span>
-                    <span className="text-[11px] text-slate-400 font-normal">
-                      {currentAnswer.length} characters
+                    <span className="text-[10px] text-slate-400">
+                      {currentAnswer.length} chars
                     </span>
                   </div>
 
                   <form onSubmit={handleAnswerSubmit} className="space-y-3">
                     <textarea
-                      rows={5}
+                      rows={4}
                       value={currentAnswer}
                       onChange={(e) => setCurrentAnswer(e.target.value)}
-                      placeholder="Structure your answer clearly (e.g. context, technical approach, key tradeoffs, metrics/outcome)..."
-                      className="w-full text-xs sm:text-sm p-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                      placeholder="Structure response: context, technical approach, tradeoffs, outcome..."
+                      className="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
                       required
                     />
 
-                    <div className="flex items-center justify-between">
-                      <p className="text-[11px] text-slate-400 italic">
-                        Text response mode. Voice engine ready for future audio streaming.
-                      </p>
+                    <div className="flex items-center justify-end">
                       <button
                         type="submit"
                         disabled={isSubmittingAnswer || !currentAnswer.trim()}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm disabled:opacity-50 transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer shadow-sm disabled:opacity-50 transition-all"
                       >
                         {isSubmittingAnswer ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Evaluating & Generating Follow-up...</span>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Evaluating Response...</span>
                           </>
                         ) : (
                           <>
@@ -591,81 +591,91 @@ export const InterviewRoom = () => {
         {/* ======================================================== */}
         {viewState === 'REPORT' && completedReport && (
           <div className="space-y-6">
-            {/* Executive Score Card */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+            {/* Executive Score Card with MetricRing */}
+            <div className="glass-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <span>Bar Raiser Debrief</span>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-indigo-600 font-bold">{completedReport.interviewType}</span>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className="text-indigo-500">{completedReport.interviewType}</span>
                 </div>
-                <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {completedReport.targetRole} Assessment Report
                 </h3>
-                <p className="text-xs text-slate-500">
-                  Concluded on {new Date(completedReport.completedAt || completedReport.createdAt).toLocaleDateString()}
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {new Date(completedReport.completedAt || completedReport.createdAt).toLocaleDateString()}
                 </p>
               </div>
 
-              <div className="flex items-center gap-6">
-                <div className="text-right">
-                  <span className="text-4xl font-extrabold text-slate-900">
-                    {completedReport.overallScore || completedReport.evaluation?.overallScore}%
-                  </span>
-                  <p className="text-[11px] font-semibold text-slate-400">Overall Rating</p>
-                </div>
-                <div
-                  className={`px-4 py-2 rounded-xl border text-xs font-extrabold uppercase tracking-wider ${getScoreColor(
-                    completedReport.overallScore || completedReport.evaluation?.overallScore || 70
-                  )}`}
-                >
-                  {(completedReport.overallScore || 70) >= 75 ? 'Recommended Pass' : 'Needs Practice'}
+              <div className="flex items-center gap-5 shrink-0">
+                <MetricRing
+                  score={completedReport.overallScore || completedReport.evaluation?.overallScore || 70}
+                  size={100}
+                  strokeWidth={8}
+                  label="Rating"
+                  color={
+                    (completedReport.overallScore || 70) >= 80
+                      ? 'emerald'
+                      : (completedReport.overallScore || 70) >= 60
+                      ? 'indigo'
+                      : 'rose'
+                  }
+                />
+                <div className="space-y-1 text-center">
+                  <div
+                    className={`px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider ${getScoreColor(
+                      completedReport.overallScore || completedReport.evaluation?.overallScore || 70
+                    )}`}
+                  >
+                    {(completedReport.overallScore || 70) >= 75 ? 'Recommended Pass' : 'Needs Practice'}
+                  </div>
+                  <p className="text-[10px] text-slate-400">Bar Raiser Verdict</p>
                 </div>
               </div>
             </div>
 
             {/* Pillar Breakdown Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <div className="glass-panel p-4 space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Technical Depth
                 </span>
-                <p className="text-2xl font-extrabold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {completedReport.evaluation?.technicalScore || 70}%
                 </p>
-                <div className="w-full bg-slate-100 rounded-full h-1.5">
+                <div className="w-full bg-slate-200/50 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-indigo-600 h-1.5 rounded-full"
+                    className="bg-indigo-500 h-1.5 rounded-full"
                     style={{ width: `${completedReport.evaluation?.technicalScore || 70}%` }}
                   />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Communication & Clarity
+              <div className="glass-panel p-4 space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Communication
                 </span>
-                <p className="text-2xl font-extrabold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {completedReport.evaluation?.communicationScore || 75}%
                 </p>
-                <div className="w-full bg-slate-100 rounded-full h-1.5">
+                <div className="w-full bg-slate-200/50 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-blue-600 h-1.5 rounded-full"
+                    className="bg-cyan-500 h-1.5 rounded-full"
                     style={{ width: `${completedReport.evaluation?.communicationScore || 75}%` }}
                   />
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <div className="glass-panel p-4 space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Problem Solving
                 </span>
-                <p className="text-2xl font-extrabold text-slate-900">
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">
                   {completedReport.evaluation?.problemSolvingScore || 72}%
                 </p>
-                <div className="w-full bg-slate-100 rounded-full h-1.5">
+                <div className="w-full bg-slate-200/50 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-purple-600 h-1.5 rounded-full"
+                    className="bg-purple-500 h-1.5 rounded-full"
                     style={{ width: `${completedReport.evaluation?.problemSolvingScore || 72}%` }}
                   />
                 </div>
@@ -674,26 +684,26 @@ export const InterviewRoom = () => {
 
             {/* Summary */}
             {completedReport.evaluation?.summary && (
-              <div className="bg-indigo-50/70 rounded-2xl p-6 border border-indigo-200/70 shadow-xs space-y-1">
-                <p className="text-xs font-bold text-indigo-700 uppercase tracking-wider">
+              <div className="glass-panel p-5 border-indigo-500/20 space-y-1">
+                <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">
                   Executive Assessment
                 </p>
-                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                   {completedReport.evaluation.summary}
                 </p>
               </div>
             )}
 
             {/* Strong vs Weak Answers */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-2xl p-6 border border-emerald-100/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Key Strengths Observed</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="glass-panel p-5 space-y-3 border-emerald-500/20">
+                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Strengths Observed</span>
                 </div>
                 <ul className="space-y-2">
                   {completedReport.evaluation?.strongAnswers?.map((ans, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
                       <span>{ans}</span>
                     </li>
@@ -701,14 +711,14 @@ export const InterviewRoom = () => {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-2xl p-6 border border-rose-100/80 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-rose-700 font-bold text-xs uppercase tracking-wider">
-                  <AlertCircle className="w-4 h-4 text-rose-600" />
-                  <span>Areas Needing Polishing</span>
+              <div className="glass-panel p-5 space-y-3 border-rose-500/20">
+                <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>Growth Areas</span>
                 </div>
                 <ul className="space-y-2">
                   {completedReport.evaluation?.weakAnswers?.map((ans, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
                       <span>{ans}</span>
                     </li>
@@ -718,16 +728,16 @@ export const InterviewRoom = () => {
             </div>
 
             {/* Cross-Module Workflow Bridge */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-violet-50 to-indigo-50 dark:bg-violet-950/20 border border-violet-200/80 dark:border-violet-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <Sparkles className="w-4 h-4 text-indigo-500 shrink-0" />
+                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
                   Target weaknesses identified. Turn these growth areas into prioritized milestones in your Career Roadmap.
                 </span>
               </div>
               <Link
                 to="/career-roadmap"
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 shadow-xs flex items-center gap-1.5 self-end sm:self-auto shrink-0 transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
               >
                 <span>Update Roadmap</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -736,30 +746,30 @@ export const InterviewRoom = () => {
 
             {/* Model Improved Answers Suggestions */}
             {completedReport.evaluation?.suggestedImprovedAnswers?.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
-                <h4 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <div className="glass-panel p-6 space-y-4">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-500" />
-                  <span>How to Elevate Your Answers (Model Responses)</span>
+                  <span>Model Answers</span>
                 </h4>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {completedReport.evaluation.suggestedImprovedAnswers.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3"
+                      className="p-4 rounded-xl border border-slate-200/50 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50 space-y-2.5"
                     >
-                      <p className="text-xs font-bold text-slate-900">Q: {item.question}</p>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">Q: {item.question}</p>
                       {item.candidateResponse && (
-                        <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-600">
+                        <div className="p-2.5 rounded-lg bg-slate-500/5 text-xs text-slate-600 dark:text-slate-400">
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-                            What you said:
+                            Your Answer:
                           </span>
                           "{item.candidateResponse}"
                         </div>
                       )}
-                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-medium">
-                        <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block mb-0.5">
-                          Better High-Impact Answer:
+                      <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-0.5">
+                          Better Response:
                         </span>
                         "{item.betterModelResponse}"
                       </div>

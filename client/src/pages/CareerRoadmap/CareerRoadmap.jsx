@@ -8,7 +8,6 @@ import {
   BookOpen,
   Code2,
   FolderGit2,
-  Award,
   ChevronDown,
   ChevronUp,
   RotateCcw,
@@ -17,9 +16,11 @@ import {
   ExternalLink,
   Save,
   AlertCircle,
+  Compass,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import careerRoadmapService from '../../services/careerRoadmapService.js';
+import { MetricRing } from '../../components/visual/MetricRing.jsx';
 
 export const CareerRoadmap = () => {
   const [roadmaps, setRoadmaps] = useState([]);
@@ -190,28 +191,25 @@ export const CareerRoadmap = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-slate-200/80 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pb-4 border-b border-slate-200/60 dark:border-slate-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold w-fit mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Phase 3C: Personalized Career Roadmap</span>
+            <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold w-fit mb-1.5">
+              <Compass className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Career Roadmap</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Career Roadmap & Progression Track
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Step-by-step milestone curriculum calibrated to bridge your actual skill gaps and position you for target promotions or roles.
-            </p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Milestone Curriculum & Growth Path
+            </h1>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               to="/career-progress"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
             >
-              <span>Career Progress</span>
+              <span>Progress Dashboard</span>
             </Link>
 
             {roadmaps.length > 0 && !showGenerator && (
@@ -220,20 +218,20 @@ export const CareerRoadmap = () => {
                   type="button"
                   onClick={handleRegenerate}
                   disabled={isGenerating}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shadow-xs disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer disabled:opacity-50 transition-colors"
                   title="Regenerate roadmap with latest data"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+                  <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
                   <span>Regenerate</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowGenerator(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm cursor-pointer transition-all"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>New Roadmap</span>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Path</span>
                 </button>
               </>
             )}
@@ -242,18 +240,18 @@ export const CareerRoadmap = () => {
 
         {/* Generator Form View */}
         {showGenerator ? (
-          <div className="max-w-2xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+          <div className="max-w-2xl mx-auto glass-panel p-6 sm:p-7 space-y-5">
             <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                Design Your Personalized Career Roadmap
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                Design Targeted Career Roadmap
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Gemini will synthesize your resume, verified skills, and target role into concrete phases with actionable deliverables.
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Targeted phases and actionable milestones.
               </p>
             </div>
 
             {errorMessage && (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -261,7 +259,7 @@ export const CareerRoadmap = () => {
 
             <form onSubmit={handleGenerate} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   Target Career Role
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -281,8 +279,8 @@ export const CareerRoadmap = () => {
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                         targetRole === r && !customRole
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-xs'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
+                          ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                          : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {r}
@@ -294,19 +292,19 @@ export const CareerRoadmap = () => {
                   value={customRole}
                   onChange={(e) => setCustomRole(e.target.value)}
                   placeholder="Or enter custom role..."
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Current Level
                   </label>
                   <select
                     value={currentLevel}
                     onChange={(e) => setCurrentLevel(e.target.value)}
-                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50"
+                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                   >
                     <option value="Entry-Level">Entry-Level (Junior)</option>
                     <option value="Mid-Level">Mid-Level</option>
@@ -315,13 +313,13 @@ export const CareerRoadmap = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Study Hours / Week
                   </label>
                   <select
                     value={weeklyStudyHours}
                     onChange={(e) => setWeeklyStudyHours(Number(e.target.value))}
-                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50"
+                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                   >
                     <option value={5}>5 hrs/week (Casual)</option>
                     <option value={10}>10 hrs/week (Standard)</option>
@@ -330,13 +328,13 @@ export const CareerRoadmap = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Target Duration
                   </label>
                   <select
                     value={estimatedDuration}
                     onChange={(e) => setEstimatedDuration(e.target.value)}
-                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-300 bg-slate-50"
+                    className="w-full text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                   >
                     <option value="8 weeks">8 weeks</option>
                     <option value="16 weeks">16 weeks (Recommended)</option>
@@ -379,86 +377,84 @@ export const CareerRoadmap = () => {
           /* Active Roadmap View */
           currentRoadmap && (
             <div className="space-y-6">
-              {/* Progress Summary Card */}
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 uppercase tracking-wider">
-                      <TrendingUp className="w-4 h-4 text-indigo-600" />
-                      <span>Active Roadmap</span>
-                    </div>
-                    <h3 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                      Target Role: {currentRoadmap.targetRole}
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Estimated Duration: {currentRoadmap.estimatedDuration} • {currentRoadmap.weeklyStudyHours} hrs/week pace
-                    </p>
+              {/* Progress Summary Card with MetricRing */}
+              <div className="glass-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                    <TrendingUp className="w-4 h-4 text-indigo-500" />
+                    <span>Curriculum Strategy</span>
                   </div>
-
-                  <div className="flex items-center gap-6">
-                    <div className="text-right">
-                      <span className="text-3xl font-extrabold text-slate-900">
-                        {currentRoadmap.overallProgress}%
-                      </span>
-                      <p className="text-[11px] font-semibold text-slate-400">Total Completion</p>
-                    </div>
-
-                    {/* Switch roadmaps dropdown if multiple */}
-                    {roadmaps.length > 1 && (
-                      <select
-                        value={currentRoadmap._id}
-                        onChange={(e) => {
-                          const found = roadmaps.find((r) => r._id === e.target.value);
-                          if (found) setCurrentRoadmap(found);
-                        }}
-                        className="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"
-                      >
-                        {roadmaps.map((r) => (
-                          <option key={r._id} value={r._id}>
-                            {r.targetRole} ({r.overallProgress}%)
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    Target Role: {currentRoadmap.targetRole}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Duration: {currentRoadmap.estimatedDuration} • {currentRoadmap.weeklyStudyHours} hrs/week pace
+                  </p>
                 </div>
 
-                {/* Progress Bar */}
-                <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-indigo-600 transition-all duration-300"
-                    style={{ width: `${currentRoadmap.overallProgress}%` }}
+                <div className="flex items-center gap-5 shrink-0">
+                  <MetricRing
+                    score={currentRoadmap.overallProgress || 0}
+                    size={90}
+                    strokeWidth={7}
+                    label="Progress"
+                    color={(currentRoadmap.overallProgress || 0) >= 80 ? 'emerald' : 'indigo'}
                   />
+
+                  {/* Switch roadmaps dropdown if multiple */}
+                  {roadmaps.length > 1 && (
+                    <select
+                      value={currentRoadmap._id}
+                      onChange={(e) => {
+                        const found = roadmaps.find((r) => r._id === e.target.value);
+                        if (found) setCurrentRoadmap(found);
+                      }}
+                      className="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white"
+                    >
+                      {roadmaps.map((r) => (
+                        <option key={r._id} value={r._id}>
+                          {r.targetRole} ({r.overallProgress}%)
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               </div>
 
-              {/* Sequential Learning Phases */}
-              <div className="space-y-4">
+              {/* Sequential Learning Phases with Connected Vertical Timeline */}
+              <div className="space-y-4 relative">
                 {currentRoadmap.phases?.map((phase, pIdx) => {
                   const isExpanded = Boolean(expandedPhases[pIdx]);
                   const completedTopics = phase.topics?.filter((t) => t.completed).length || 0;
                   const totalTopics = phase.topics?.length || 0;
+                  const isPhaseComplete = totalTopics > 0 && completedTopics === totalTopics;
 
                   return (
                     <div
                       key={pIdx}
-                      className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition-all"
+                      className="glass-panel overflow-hidden transition-all"
                     >
                       {/* Phase Header */}
                       <div
                         onClick={() => togglePhaseAccordion(pIdx)}
-                        className="p-5 sm:p-6 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/50 transition-colors"
+                        className="p-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/40 dark:hover:bg-slate-900/40 transition-colors"
                       >
-                        <div className="flex items-center gap-4">
-                          <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-xs shrink-0">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
+                              isPhaseComplete
+                                ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+                                : 'bg-indigo-500/10 text-indigo-500 border border-indigo-500/20'
+                            }`}
+                          >
                             P{phase.phaseNumber || pIdx + 1}
                           </div>
                           <div>
-                            <h4 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
                               {phase.title}
                             </h4>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              {phase.estimatedWeeks} weeks • {completedTopics}/{totalTopics} topics completed
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                              {phase.estimatedWeeks} wks • {completedTopics}/{totalTopics} milestones
                             </p>
                           </div>
                         </div>
@@ -468,35 +464,35 @@ export const CareerRoadmap = () => {
                             {phase.skills?.slice(0, 3).map((sk, skIdx) => (
                               <span
                                 key={skIdx}
-                                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600"
+                                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-500/10 text-slate-600 dark:text-slate-400"
                               >
                                 {sk}
                               </span>
                             ))}
                           </div>
                           {isExpanded ? (
-                            <ChevronUp className="w-5 h-5 text-slate-400" />
+                            <ChevronUp className="w-4 h-4 text-slate-400" />
                           ) : (
-                            <ChevronDown className="w-5 h-5 text-slate-400" />
+                            <ChevronDown className="w-4 h-4 text-slate-400" />
                           )}
                         </div>
                       </div>
 
                       {/* Phase Expanded Content */}
                       {isExpanded && (
-                        <div className="px-5 pb-6 sm:px-6 sm:pb-8 pt-2 border-t border-slate-100 space-y-6">
+                        <div className="px-5 pb-6 pt-2 border-t border-slate-200/50 dark:border-slate-800/50 space-y-5">
                           {phase.description && (
-                            <p className="text-xs text-slate-600 leading-relaxed">
+                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                               {phase.description}
                             </p>
                           )}
 
                           {/* Topics Checklist */}
                           {phase.topics?.length > 0 && (
-                            <div className="space-y-3">
-                              <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                <Code2 className="w-4 h-4 text-indigo-600" />
-                                <span>Core Mastery Topics</span>
+                            <div className="space-y-2.5">
+                              <h5 className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <Code2 className="w-3.5 h-3.5 text-indigo-500" />
+                                <span>Mastery Milestones</span>
                               </h5>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {phase.topics.map((topic, tIdx) => (
@@ -505,16 +501,16 @@ export const CareerRoadmap = () => {
                                     onClick={() =>
                                       handleToggleItem(pIdx, 'topic', tIdx, topic.completed)
                                     }
-                                    className={`p-3 rounded-xl border text-xs font-medium flex items-center gap-2.5 transition-all cursor-pointer ${
+                                    className={`p-2.5 rounded-xl border text-xs font-medium flex items-center gap-2.5 transition-all cursor-pointer ${
                                       topic.completed
-                                        ? 'border-emerald-200 bg-emerald-50/50 text-emerald-950 line-through opacity-80'
-                                        : 'border-slate-200 bg-slate-50/50 text-slate-800 hover:bg-white'
+                                        ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 line-through opacity-80'
+                                        : 'border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
                                     }`}
                                   >
                                     {topic.completed ? (
-                                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                                     ) : (
-                                      <Circle className="w-4 h-4 text-slate-400 shrink-0" />
+                                      <Circle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                     )}
                                     <span>{topic.name}</span>
                                   </div>
@@ -525,23 +521,23 @@ export const CareerRoadmap = () => {
 
                           {/* Practical Projects */}
                           {phase.practicalProjects?.length > 0 && (
-                            <div className="space-y-3">
-                              <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                <FolderGit2 className="w-4 h-4 text-indigo-600" />
+                            <div className="space-y-2.5">
+                              <h5 className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <FolderGit2 className="w-3.5 h-3.5 text-indigo-500" />
                                 <span>Portfolio Deliverables</span>
                               </h5>
-                              <div className="space-y-2.5">
+                              <div className="space-y-2">
                                 {phase.practicalProjects.map((proj, projIdx) => (
                                   <div
                                     key={projIdx}
-                                    className={`p-4 rounded-xl border text-xs space-y-2 transition-all ${
+                                    className={`p-3.5 rounded-xl border text-xs space-y-1.5 transition-all ${
                                       proj.completed
-                                        ? 'border-emerald-200 bg-emerald-50/40'
-                                        : 'border-slate-200 bg-slate-50/50'
+                                        ? 'border-emerald-500/20 bg-emerald-500/5'
+                                        : 'border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between">
-                                      <span className="font-bold text-slate-900 text-xs sm:text-sm">
+                                      <span className="font-bold text-slate-900 dark:text-white text-xs">
                                         {proj.title}
                                       </span>
                                       <button
@@ -549,24 +545,24 @@ export const CareerRoadmap = () => {
                                         onClick={() =>
                                           handleToggleItem(pIdx, 'project', projIdx, proj.completed)
                                         }
-                                        className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                                        className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${
                                           proj.completed
                                             ? 'bg-emerald-600 text-white border-emerald-600'
-                                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100'
                                         }`}
                                       >
-                                        {proj.completed ? 'Completed ✓' : 'Mark Completed'}
+                                        {proj.completed ? 'Completed ✓' : 'Mark Done'}
                                       </button>
                                     </div>
-                                    <p className="text-slate-600 leading-relaxed">
+                                    <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-[11px]">
                                       {proj.description}
                                     </p>
                                     {proj.deliverables?.length > 0 && (
-                                      <div className="flex flex-wrap gap-1.5 pt-1">
+                                      <div className="flex flex-wrap gap-1.5 pt-0.5">
                                         {proj.deliverables.map((d, dIdx) => (
                                           <span
                                             key={dIdx}
-                                            className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-600 font-mono"
+                                            className="px-2 py-0.5 rounded bg-slate-500/10 text-[10px] text-slate-600 dark:text-slate-400 font-mono"
                                           >
                                             {d}
                                           </span>
@@ -581,25 +577,25 @@ export const CareerRoadmap = () => {
 
                           {/* Resources & Docs */}
                           {phase.resources?.length > 0 && (
-                            <div className="space-y-3">
-                              <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                <BookOpen className="w-4 h-4 text-indigo-600" />
-                                <span>Vetted Learning Resources</span>
+                            <div className="space-y-2.5">
+                              <h5 className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
+                                <span>Resources</span>
                               </h5>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {phase.resources.map((res, rIdx) => (
                                   <div
                                     key={rIdx}
-                                    className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1 text-xs"
+                                    className="p-3 rounded-xl border border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 space-y-0.5 text-xs"
                                   >
                                     <div className="flex items-center justify-between">
-                                      <span className="font-bold text-slate-900">{res.title}</span>
+                                      <span className="font-bold text-slate-900 dark:text-white">{res.title}</span>
                                       {res.url ? (
                                         <a
                                           href={res.url}
                                           target="_blank"
                                           rel="noreferrer"
-                                          className="text-indigo-600 hover:text-indigo-800 flex items-center gap-1 text-[11px] font-semibold"
+                                          className="text-indigo-500 hover:text-indigo-400 flex items-center gap-1 text-[10px] font-semibold"
                                         >
                                           <span>Docs</span>
                                           <ExternalLink className="w-3 h-3" />
@@ -610,44 +606,7 @@ export const CareerRoadmap = () => {
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-[11px] text-slate-500">{res.explanation}</p>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Milestones */}
-                          {phase.milestones?.length > 0 && (
-                            <div className="space-y-2 pt-2">
-                              <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                                <Award className="w-4 h-4 text-indigo-600" />
-                                <span>Phase Exit Criteria (Milestones)</span>
-                              </h5>
-                              <div className="space-y-1.5">
-                                {phase.milestones.map((m, mIdx) => (
-                                  <div
-                                    key={m.id || mIdx}
-                                    onClick={() =>
-                                      handleToggleItem(pIdx, 'milestone', mIdx, m.completed)
-                                    }
-                                    className={`p-3 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${
-                                      m.completed
-                                        ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
-                                        : 'bg-slate-50/40 border-slate-200 text-slate-800 hover:bg-white'
-                                    }`}
-                                  >
-                                    <div className="flex items-center gap-2">
-                                      {m.completed ? (
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                      ) : (
-                                        <Circle className="w-4 h-4 text-slate-400" />
-                                      )}
-                                      <span className="font-semibold">{m.title}</span>
-                                    </div>
-                                    <span className="text-[11px] text-slate-500 italic">
-                                      {m.criteria}
-                                    </span>
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400">{res.explanation}</p>
                                   </div>
                                 ))}
                               </div>
@@ -655,18 +614,18 @@ export const CareerRoadmap = () => {
                           )}
 
                           {/* Personal Phase Notes */}
-                          <div className="space-y-2 pt-2">
+                          <div className="space-y-2 pt-1">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-slate-700">
-                                Personal Study Notes
+                              <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                                Notes & Repos
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleSaveNotes(pIdx)}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-500 hover:text-indigo-400 cursor-pointer"
                               >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>Save Notes</span>
+                                <Save className="w-3 h-3" />
+                                <span>Save</span>
                               </button>
                             </div>
                             <textarea
@@ -675,8 +634,8 @@ export const CareerRoadmap = () => {
                               onChange={(e) =>
                                 setPhaseNotes({ ...phaseNotes, [pIdx]: e.target.value })
                               }
-                              placeholder="Record personal notes, questions, or repo URLs for this phase..."
-                              className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              placeholder="Record personal notes or repo URLs..."
+                              className="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                           </div>
                         </div>

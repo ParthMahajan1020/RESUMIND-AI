@@ -3,12 +3,16 @@
  * Production Readiness, Notifications, Profile Preferences & Security Audits
  */
 
+import dotenv from 'dotenv';
+dotenv.config();
+
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test_jwt_secret_key_resumind_ai_phase5_12345';
+process.env.CLIENT_URL = 'http://localhost:5173';
+
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import app from '../server.js';
-import User from '../models/User.js';
-import Notification from '../models/Notification.js';
 
 let mongoServer;
 let user1Token;
@@ -32,8 +36,13 @@ async function runPhase5Tests() {
     console.log('⏳ Starting isolated test database for Phase 5...');
     mongoServer = await MongoMemoryServer.create();
     const uri = mongoServer.getUri();
+    process.env.MONGODB_URI = uri;
     await mongoose.disconnect();
     await mongoose.connect(uri);
+
+    const { default: app } = await import('../server.js');
+    const { default: User } = await import('../models/User.js');
+    const { default: Notification } = await import('../models/Notification.js');
 
     // Setup Test User 1
     const regRes1 = await request(app).post('/api/auth/register').send({

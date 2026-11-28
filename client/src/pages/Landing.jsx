@@ -3,461 +3,293 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Sparkles,
-  FileSearch,
-  CheckCircle2,
   ArrowRight,
-  ShieldCheck,
-  Zap,
-  UserCheck,
-  Layers,
-  Award,
   Sun,
   Moon,
-  Flame,
-  Check,
-  X as CloseIcon,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
 import Button from '../components/ui/Button.jsx';
+import Hero3DVisual from '../components/visual/Hero3DVisual.jsx';
+import MetricRing from '../components/visual/MetricRing.jsx';
+import CareerPathVisualizer from '../components/visual/CareerPathVisualizer.jsx';
+import RecruiterHeatmapSimulator from '../components/visual/RecruiterHeatmapSimulator.jsx';
 
 export const Landing = () => {
   const { isAuthenticated } = useAuth();
   const { theme, setTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState('RECRUITER'); // 'ATS' | 'RECRUITER' | 'INTERVIEW' | 'SKILLS'
+  const isDark = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-  const workflowSteps = [
-    {
-      num: '01',
-      title: 'ATS Resume Audit',
-      desc: 'Instant 60-metric diagnostic covering readability, impact verbs, and keyword density.',
-      icon: FileSearch,
-    },
-    {
-      num: '02',
-      title: 'Skill Benchmark Lab',
-      desc: 'Prove your claimed competencies with adaptive, timed technical benchmark challenges.',
-      icon: Award,
-    },
-    {
-      num: '03',
-      title: 'Recruiter Simulation',
-      desc: 'Experience realistic 6-second recruiter scans and eliminate resume red flags before applying.',
-      icon: UserCheck,
-    },
-    {
-      num: '04',
-      title: 'Job Match & Pipeline',
-      desc: 'Discover verified tech openings, draft targeted cover pitches, and track your funnel.',
-      icon: Layers,
-    },
+  const [activeTab, setActiveTab] = useState('RECRUITER'); // 'RECRUITER' | 'ATS' | 'INTERVIEW' | 'SKILLS'
+
+  const metrics = [
+    { value: '94%', label: 'Interview Pass Rate', diff: '+3.2x vs generic' },
+    { value: '6-Sec', label: 'Screening Audit', diff: '0 Red Flags' },
+    { value: '100%', label: 'Verified Proof', diff: 'Lab Benchmarked' },
+    { value: '88+', label: 'Mean ATS Score', diff: 'Guaranteed Parse' },
   ];
 
-  const showcasePreviews = {
-    RECRUITER: {
-      badge: 'AI Recruiter Simulator',
-      title: '6-Second Recruiter Decision: Shortlist (92%)',
-      verdict: 'STRONG SHORTLIST',
-      stats: [
-        { label: 'Screening Score', value: '92%' },
-        { label: 'Role Fit', value: 'Senior Full Stack' },
-        { label: 'Readiness Flag', value: '0 Critical Gaps' },
-      ],
-      quote:
-        '“High-impact bullet metrics with explicit distributed systems architecture. Strong leadership evidence. Approved for hiring manager screen.”',
-    },
-    ATS: {
-      badge: 'Resume Intelligence',
-      title: 'Applicant Tracking System Compatibility: 88/100',
-      verdict: 'HIGH PARSE RATE',
-      stats: [
-        { label: 'ATS Score', value: '88%' },
-        { label: 'Keywords Matched', value: '28 / 32' },
-        { label: 'Impact Density', value: 'High' },
-      ],
-      quote:
-        '“Excellent standard section headers with cleanly formatted chronological experience. Quantitative business metrics detected across all roles.”',
-    },
-    INTERVIEW: {
-      badge: 'AI Interview Room',
-      title: 'Bar Raiser Mock Session: Staff Engineer',
-      verdict: 'READY FOR ONSITE',
-      stats: [
-        { label: 'Communication', value: '94%' },
-        { label: 'System Design', value: '89%' },
-        { label: 'STAR Structure', value: 'Solid' },
-      ],
-      quote:
-        '“Structured trade-off analysis on eventual consistency vs ACID transactions. Concise situation setup and clear metric-driven outcome.”',
-    },
-    SKILLS: {
-      badge: 'Skill Verification Lab',
-      title: 'Adaptive Technical Benchmark: React & Node.js',
-      verdict: 'TOP 5% CERTIFIED',
-      stats: [
-        { label: 'Score', value: '96%' },
-        { label: 'Verification Badge', value: 'Mastery' },
-        { label: 'Percentile', value: '95th' },
-      ],
-      quote:
-        '“Demonstrated deep understanding of event loop mechanics, concurrency primitives, memoization pitfalls, and architectural scale.”',
-    },
-  };
-
-  const preview = showcasePreviews[activeTab];
-
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-400 transition-colors duration-150">
-      {/* Navigation Bar */}
-      <nav className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 sm:px-12 py-3.5 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
-          <div>
-            <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white block leading-tight">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-indigo-500/25 selection:text-indigo-600 dark:selection:text-indigo-300 relative overflow-x-hidden">
+      {/* Background Decorative Mesh & Grid */}
+      <div className="fixed inset-0 bg-grid-pattern pointer-events-none opacity-60" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-indigo-500/10 via-violet-500/5 to-transparent blur-3xl pointer-events-none" />
+
+      {/* Modern Floating Header */}
+      <nav className="sticky top-0 z-50 px-4 sm:px-8 py-3 w-full max-w-7xl mx-auto flex items-center justify-between">
+        <div className="w-full glass-panel-elevated rounded-2xl px-4 py-2.5 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
+              <Sparkles className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
               RESUMIND AI
             </span>
-            <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">
-              Career SaaS Engine
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              SaaS 2.0
             </span>
-          </div>
-        </Link>
+          </Link>
 
-        <div className="flex items-center gap-3">
-          {/* Theme Quick Toggle */}
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            title="Toggle Theme"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-indigo-600" />
-            )}
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              title="Toggle theme"
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+            </button>
 
-          {isAuthenticated ? (
-            <Link to="/dashboard">
-              <Button variant="primary" size="sm" icon={ArrowRight}>
-                Open Dashboard
-              </Button>
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="hidden sm:inline-block">
-                <Button variant="outline" size="sm" className="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
-                  Sign In
-                </Button>
-              </Link>
-              <Link to="/register">
+            {isAuthenticated ? (
+              <Link to="/dashboard">
                 <Button variant="primary" size="sm" icon={ArrowRight}>
-                  Get Started Free
+                  Open Workspace
                 </Button>
               </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link to="/login" className="hidden sm:inline-block">
+                  <Button variant="outline" size="sm">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary" size="sm" icon={ArrowRight}>
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 sm:pt-24 pb-16 px-6 sm:px-12">
-        {/* Glow backdrop */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[48rem] h-[28rem] bg-indigo-500/10 dark:bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-4xl mx-auto text-center relative z-10 space-y-6">
+      {/* Hero Section with Interactive 3D */}
+      <section className="relative pt-8 sm:pt-16 pb-16 px-4 sm:px-8 max-w-7xl mx-auto w-full z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Column: Hero Typography (Zero Fluff, Max Visual Impact) */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="space-y-6"
+            className="lg:col-span-7 space-y-6 text-center lg:text-left"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/80 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Full-Stack AI Career Intelligence</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+              <span>Autonomous Career Engine</span>
+              <span className="text-slate-400">•</span>
+              <span className="text-slate-500 font-semibold">Gemini 2.5 Active</span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
-              Your Career. <br />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-800 dark:from-indigo-400 dark:via-violet-400 dark:to-indigo-300">
-                Powered by AI Intelligence.
+            <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-[1.08] text-slate-900 dark:text-white">
+              Prove your skills. <br />
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-600 dark:from-indigo-400 dark:via-violet-400 dark:to-indigo-300">
+                Land top tech offers.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
-              Stop guessing why you get rejected. Audit ATS compatibility, verify claimed tech skills, simulate recruiter screening, and practice multi-turn mock interviews.
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto lg:mx-0 font-normal leading-relaxed">
+              Eliminate rejection blind spots with automated ATS audits, 6-second recruiter scans, verified competency benchmarks, and Bar-Raiser mock interview rooms.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
               <Link to="/register" className="w-full sm:w-auto">
-                <Button variant="primary" size="lg" className="w-full shadow-lg shadow-indigo-600/25" icon={ArrowRight}>
-                  Launch Your Career Engine
+                <Button variant="primary" size="lg" className="w-full shadow-xl shadow-indigo-600/25" icon={ArrowRight}>
+                  Launch Career Workspace
                 </Button>
               </Link>
               <Link to="/login" className="w-full sm:w-auto">
-                <Button variant="outline" size="lg" className="w-full dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
-                  Sign In to Workspace
+                <Button variant="outline" size="lg" className="w-full">
+                  Sign In
                 </Button>
               </Link>
             </div>
 
-            <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Enterprise JWT & HTTP-Only
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-amber-500" /> Powered by Gemini AI
-              </span>
-              <span>•</span>
-              <span>No Credit Card Required</span>
+            {/* Quick Proof Metrics Matrix */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 text-left">
+              {metrics.map((m) => (
+                <div key={m.label} className="p-3 rounded-2xl glass-panel">
+                  <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white block">
+                    {m.value}
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                    {m.label}
+                  </span>
+                  <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block mt-0.5">
+                    {m.diff}
+                  </span>
+                </div>
+              ))}
             </div>
           </motion.div>
-        </div>
 
-        {/* Interactive Product Showcase Preview */}
-        <div className="max-w-4xl mx-auto mt-14 relative z-10">
-          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xl p-6 sm:p-8 space-y-6">
-            {/* Tab Switcher */}
-            <div className="flex items-center justify-center gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 max-w-xl mx-auto overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveTab('RECRUITER')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'RECRUITER'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Recruiter Simulator
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('ATS')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'ATS'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                ATS Audit
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('INTERVIEW')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'INTERVIEW'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Bar-Raiser Interview
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('SKILLS')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'SKILLS'
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                Skill Lab
-              </button>
-            </div>
-
-            {/* Simulated Live Interface Card */}
-            <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block">
-                    {preview.badge}
-                  </span>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                    {preview.title}
-                  </h3>
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 self-start sm:self-auto">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {preview.verdict}
-                </span>
-              </div>
-
-              {/* Stats Row */}
-              <div className="grid grid-cols-3 gap-3">
-                {preview.stats.map((s) => (
-                  <div
-                    key={s.label}
-                    className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center"
-                  >
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
-                      {s.label}
-                    </span>
-                    <span className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-0.5 block">
-                      {s.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Recruiter / AI Feedback Quote */}
-              <div className="p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-xs text-slate-700 dark:text-slate-300 italic leading-relaxed">
-                {preview.quote}
-              </div>
+          {/* Right Column: Interactive 3D Career Node Object */}
+          <div className="lg:col-span-5 h-[360px] sm:h-[420px] relative glass-panel-elevated rounded-3xl p-2 overflow-hidden flex items-center justify-center">
+            <Hero3DVisual isDark={isDark} />
+            <div className="absolute bottom-4 inset-x-4 flex items-center justify-between pointer-events-none px-3">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                Interactive 3D Career Core
+              </span>
+              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                Drag to Rotate
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Visual Workflow Diagram Pipeline Section */}
-      <section className="py-20 px-6 sm:px-12 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800 relative transition-colors duration-150">
-        <div className="max-w-6xl mx-auto space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
-              End-to-End Methodology
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              The 4-Step Career Progression Pipeline
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Every tool is interconnected to turn raw resume drafts into verified, high-converting job applications.
-            </p>
-          </div>
+      {/* Connected Visual Pipeline Section */}
+      <section className="py-12 px-4 sm:px-8 max-w-7xl mx-auto w-full z-10 space-y-4">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            End-To-End Autonomous Pipeline
+          </span>
+          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">
+            5 Verified Stages
+          </span>
+        </div>
+        <CareerPathVisualizer
+          hasResume={true}
+          verifiedSkillsCount={8}
+          interviewRating={92}
+          hasRecruiterScreen={true}
+          applicationCount={4}
+        />
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {workflowSteps.map((step) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.num}
-                  className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4 hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors"
+      {/* Live Interactive Product Demonstrator */}
+      <section className="py-12 px-4 sm:px-8 max-w-7xl mx-auto w-full z-10 space-y-6">
+        <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
+                Visual Intelligence Lab
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                Inspect AI Diagnostic Results
+              </h2>
+            </div>
+
+            {/* Interactive Switcher */}
+            <div className="flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-bold">
+              {['RECRUITER', 'ATS', 'INTERVIEW'].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setActiveTab(t)}
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    activeTab === t
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="text-2xl font-black text-slate-300 dark:text-slate-700">
-                      {step.num}
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Visual Component */}
+          {activeTab === 'RECRUITER' && (
+            <RecruiterHeatmapSimulator score={92} verdict="STRONG_SHORTLIST" />
+          )}
+
+          {activeTab === 'ATS' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center p-6 rounded-2xl glass-panel">
+              <MetricRing score={88} size={140} label="ATS Parse Rate" color="emerald" />
+              <div className="md:col-span-2 space-y-3">
+                <span className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  ATS Verified Compatibility
+                </span>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Standard headings, quantitative impact metrics, and zero nested columns detected.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {['Distributed Systems', 'React 19', 'PostgreSQL', 'Docker', 'REST / GraphQL'].map((kw) => (
+                    <span
+                      key={kw}
+                      className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                    >
+                      ✓ {kw}
                     </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1.5">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {step.desc}
-                    </p>
-                  </div>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'INTERVIEW' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center p-6 rounded-2xl glass-panel">
+              <MetricRing score={94} size={140} label="Bar-Raiser Score" color="indigo" />
+              <div className="md:col-span-2 space-y-2">
+                <span className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Staff Engineer Evaluation
+                </span>
+                <p className="text-xs text-slate-600 dark:text-slate-300 italic">
+                  “Clear trade-off analysis between cache invalidation strategies and event-driven architectures. STAR structure followed seamlessly.”
+                </p>
+                <div className="flex items-center gap-3 pt-2 text-[11px] font-bold text-slate-500">
+                  <span>Clarity: 95%</span>
+                  <span>•</span>
+                  <span>Impact: 92%</span>
+                  <span>•</span>
+                  <span>System Design: 96%</span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Comparison: Traditional vs RESUMIND AI */}
-      <section className="py-20 px-6 sm:px-12 bg-slate-50 dark:bg-[#0b0f19] relative transition-colors duration-150">
-        <div className="max-w-4xl mx-auto space-y-10">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
-              The Unfair Advantage
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Why Blind Applying Fails
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Compare conventional spray-and-pray job hunting with intelligent verification.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Traditional Card */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
-              <span className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block">
-                The Traditional Route
-              </span>
-              <ul className="space-y-3 text-xs text-slate-600 dark:text-slate-400">
-                <li className="flex items-start gap-2.5">
-                  <CloseIcon className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Unfiltered resumes rejected silently by automated ATS parsers</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CloseIcon className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Generic bullet points with no quantitative business metrics</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CloseIcon className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Unverified claims questioned and doubted by technical interviewers</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CloseIcon className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <span>Zero practice with multi-turn Bar Raiser interview rounds</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* RESUMIND AI Card */}
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/30 border border-indigo-200 dark:border-indigo-800 space-y-4 shadow-lg shadow-indigo-500/5">
-              <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider block flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> With RESUMIND AI
-              </span>
-              <ul className="space-y-3 text-xs text-slate-800 dark:text-slate-200 font-semibold">
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>60-metric ATS audit guarantees clean parsing & high index ranking</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Pre-screened against 6-second recruiter attention span red flags</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Verified competency badges benchmark proof-of-work credibility</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Interactive mock interview room with real-time STAR framework coaching</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* High-Impact CTA */}
-      <section className="py-20 px-6 sm:px-12 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white relative">
-        <div className="max-w-3xl mx-auto text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
-            Stop Guessing. Start Dominating Your Next Interview.
+      {/* CTA Footer Section */}
+      <section className="py-16 px-4 sm:px-8 max-w-7xl mx-auto w-full z-10">
+        <div className="glass-panel-elevated rounded-3xl p-8 sm:p-12 text-center space-y-5">
+          <span className="px-3 py-1 rounded-full text-xs font-black uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            Immediate Access
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+            Elevate your engineering career today.
           </h2>
-          <p className="text-sm text-slate-300 leading-relaxed font-normal">
-            Join thousands of modern tech candidates who use RESUMIND AI to audit, benchmark, and land their target roles.
-          </p>
           <div className="pt-2">
             <Link to="/register">
-              <Button variant="primary" size="lg" className="shadow-xl shadow-indigo-500/25" icon={ArrowRight}>
-                Get Started Free — No Credit Card
+              <Button variant="primary" size="lg" className="shadow-xl shadow-indigo-600/30" icon={ArrowRight}>
+                Get Started Free
               </Button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto bg-slate-950 text-slate-400 py-10 px-6 sm:px-12 border-t border-slate-800 text-xs">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-bold text-white tracking-tight">RESUMIND AI SaaS Platform</span>
-          </div>
-
-          <p>© {new Date().getFullYear()} RESUMIND AI. All rights reserved.</p>
+      {/* Minimalist Footer */}
+      <footer className="mt-auto py-8 px-6 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-7xl mx-auto w-full">
+        <span className="font-bold text-slate-700 dark:text-slate-300">
+          RESUMIND AI © {new Date().getFullYear()}
+        </span>
+        <div className="flex items-center gap-4">
+          <Link to="/login" className="hover:underline">Sign In</Link>
+          <Link to="/register" className="hover:underline">Create Account</Link>
+          <span>Privacy</span>
+          <span>Security</span>
         </div>
       </footer>
     </div>

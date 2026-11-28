@@ -5,18 +5,17 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  FileText,
   Building,
-  TrendingUp,
   Loader2,
   Trash2,
   History,
-  Info,
   ShieldAlert,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import { recruiterSimulatorService } from '../../services/recruiterSimulatorService.js';
 import resumeService from '../../services/resumeService.js';
+import { MetricRing } from '../../components/visual/MetricRing.jsx';
+import { RecruiterHeatmapSimulator } from '../../components/visual/RecruiterHeatmapSimulator.jsx';
 
 export const RecruiterSimulator = () => {
   const [viewState, setViewState] = useState('SETUP'); // 'SETUP' | 'REPORT'
@@ -162,13 +161,13 @@ export const RecruiterSimulator = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600 font-semibold text-xs border border-indigo-100 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Module 4A
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 border border-indigo-500/20 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> Recruiter Sim
               </span>
-              <span className="text-xs text-slate-500 font-medium">Recruiter Intelligence</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Hiring Simulation</span>
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 mt-1">AI Recruiter Simulator</h1>
-            <p className="text-sm text-slate-600 mt-0.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">Recruiter Simulator</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Simulate candidate screening from the perspective of an executive technical recruiter.
             </p>
           </div>
@@ -178,7 +177,7 @@ export const RecruiterSimulator = () => {
               <button
                 type="button"
                 onClick={() => setViewState('SETUP')}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-sm cursor-pointer"
+                className="glass-panel px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition cursor-pointer"
               >
                 ← New Simulation
               </button>
@@ -187,7 +186,7 @@ export const RecruiterSimulator = () => {
         </div>
 
         {errorMessage && (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2">
+          <div className="glass-panel p-3.5 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -195,8 +194,8 @@ export const RecruiterSimulator = () => {
 
         {isInitialLoading ? (
           <div className="py-24 text-center space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto" />
-            <p className="text-xs text-slate-500 font-medium">Loading candidate profile & recruiter history...</p>
+            <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-indigo-400 mx-auto" />
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Loading candidate profile...</p>
           </div>
         ) : (
           <>
@@ -204,17 +203,17 @@ export const RecruiterSimulator = () => {
             {viewState === 'SETUP' && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Form */}
-                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-                  <h2 className="text-base font-semibold text-slate-900">Configure Recruiter Screening</h2>
+                <div className="lg:col-span-2 glass-panel rounded-2xl p-6 shadow-xs space-y-5">
+                  <h2 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">Configure Screening</h2>
 
                   <form onSubmit={handleRunSimulation} className="space-y-4">
                     {/* Select Resume */}
                     <div>
-                      <label htmlFor="resume-select" className="block text-xs font-semibold text-slate-700 mb-1">
-                        Select Candidate Resume
+                      <label htmlFor="resume-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Candidate Resume
                       </label>
                       {resumes.length === 0 ? (
-                        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-between">
                           <span>No resumes found. Please upload a resume first.</span>
                           <a href="/dashboard" className="font-semibold underline">Upload</a>
                         </div>
@@ -224,7 +223,7 @@ export const RecruiterSimulator = () => {
                           aria-label="Select Candidate Resume"
                           value={selectedResumeId}
                           onChange={(e) => setSelectedResumeId(e.target.value)}
-                          className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full text-xs border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                         >
                           {resumes.map((r) => (
                             <option key={r._id} value={r._id}>
@@ -238,25 +237,25 @@ export const RecruiterSimulator = () => {
                 {/* Target Role & Level */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="target-role-input" className="block text-xs font-semibold text-slate-700 mb-1">Target Role</label>
+                    <label htmlFor="target-role-input" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Target Role</label>
                     <input
                       id="target-role-input"
                       type="text"
                       value={targetRole}
                       onChange={(e) => setTargetRole(e.target.value)}
-                      placeholder="e.g. Full Stack Developer, Backend Engineer"
-                      className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      placeholder="e.g. Full Stack Developer"
+                      className="w-full text-xs border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                       required
                     />
                   </div>
                   <div>
-                    <label htmlFor="exp-level-select" className="block text-xs font-semibold text-slate-700 mb-1">Experience Level</label>
+                    <label htmlFor="exp-level-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Experience Level</label>
                     <select
                       id="exp-level-select"
                       aria-label="Experience Level"
                       value={experienceLevel}
                       onChange={(e) => setExperienceLevel(e.target.value)}
-                      className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full text-xs border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                     >
                       <option value="Internship">Internship</option>
                       <option value="Entry-Level">Entry-Level (0-2 yrs)</option>
@@ -269,7 +268,7 @@ export const RecruiterSimulator = () => {
 
                 {/* Target Company */}
                 <div>
-                  <label htmlFor="target-company-input" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="target-company-input" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Target Company / Industry (Optional)
                   </label>
                   <div className="relative">
@@ -279,24 +278,24 @@ export const RecruiterSimulator = () => {
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="e.g. Stripe, FinTech, Early-Stage AI Startup"
-                      className="w-full text-sm border border-slate-200 rounded-xl pl-9 pr-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      placeholder="e.g. Stripe, FinTech"
+                      className="w-full text-xs border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Job Description */}
                 <div>
-                  <label htmlFor="target-jd-textarea" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Target Job Description (Optional but Recommended)
+                  <label htmlFor="target-jd-textarea" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Target Job Description (Optional)
                   </label>
                   <textarea
                     id="target-jd-textarea"
                     rows={4}
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    placeholder="Paste the job description here for hyper-targeted ATS keywords and recruiter screening..."
-                    className="w-full text-sm border border-slate-200 rounded-xl p-3 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Paste the job description here..."
+                    className="w-full text-xs border border-slate-200 dark:border-white/10 rounded-xl p-3 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                   />
                 </div>
 
@@ -304,16 +303,16 @@ export const RecruiterSimulator = () => {
                 <button
                   type="submit"
                   disabled={isLoading || resumes.length === 0}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-medium text-sm transition shadow-md shadow-indigo-500/20 disabled:opacity-50 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-medium text-xs transition shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       Simulating Recruiter Audit...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="w-3.5 h-3.5" />
                       Run AI Recruiter Screening
                     </>
                   )}
@@ -322,12 +321,12 @@ export const RecruiterSimulator = () => {
             </div>
 
             {/* Past Reviews History */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div className="glass-panel rounded-2xl p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                  <History className="w-4 h-4 text-indigo-600" /> Past Simulations
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <History className="w-3.5 h-3.5 text-indigo-500" /> Past Simulations
                 </h3>
-                <span className="text-xs bg-slate-100 text-slate-600 font-medium px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-semibold px-2 py-0.5 rounded-full">
                   {pastReviews.length}
                 </span>
               </div>
@@ -351,23 +350,23 @@ export const RecruiterSimulator = () => {
                             handleSelectPastReview(rev._id);
                           }
                         }}
-                        className="p-3 rounded-xl border border-slate-100 hover:border-indigo-200 bg-slate-50/60 hover:bg-indigo-50/30 transition text-left cursor-pointer group flex items-center justify-between"
+                        className="p-3 rounded-xl border border-slate-200/50 dark:border-white/5 hover:border-indigo-500/30 bg-slate-50/50 dark:bg-white/5 transition text-left cursor-pointer group flex items-center justify-between"
                       >
                         <div className="min-w-0 pr-2">
-                          <p className="text-xs font-semibold text-slate-800 truncate">{rev.targetRole}</p>
-                          <p className="text-[11px] text-slate-500">{rev.company || 'General Market'}</p>
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{rev.targetRole}</p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">{rev.company || 'General Market'}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badge.bg}`}>
                               {badge.label}
                             </span>
-                            <span className="text-[10px] font-bold text-indigo-600">{rev.recruiterScore}%</span>
+                            <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">{rev.recruiterScore}%</span>
                           </div>
                         </div>
 
                         <button
                           type="button"
                           onClick={(e) => handleDeleteReview(e, rev._id)}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition"
+                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition"
                           title="Delete"
                           aria-label="Delete review"
                         >
@@ -385,39 +384,31 @@ export const RecruiterSimulator = () => {
         {/* View State: REPORT */}
         {viewState === 'REPORT' && activeReview && (
           <div className="space-y-6">
-            {/* Disclaimer Alert */}
-            <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-800 text-xs flex items-start gap-2.5">
-              <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-              <div>
-                <span className="font-semibold">AI Simulation Disclaimer:</span> This report reflects an educational screening simulation powered by Gemini. It does not constitute an actual hiring decision or guarantee recruitment outcomes.
-              </div>
-            </div>
-
-            {/* Score Hero Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            {/* Score Hero Card with MetricRing & Heatmap */}
+            <div className="glass-panel p-6 sm:p-7 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                 <div className="md:col-span-2 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Role Screening
                     </span>
-                    <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-500/10 px-2.5 py-0.5 rounded-full">
                       {activeReview.targetRole}
                     </span>
                     {activeReview.company && (
-                      <span className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-500/5 border border-slate-200/50 dark:border-slate-800/50 px-2.5 py-0.5 rounded-full">
                         {activeReview.company}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <h2 className="text-xl font-bold text-slate-900">Simulated Outcome:</h2>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">Outcome:</h2>
                     {(() => {
                       const badge = getDecisionBadge(activeReview.simulatedDecision);
                       const Icon = badge.icon;
                       return (
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-sm font-bold border ${badge.bg}`}>
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${badge.bg}`}>
                           <Icon className="w-4 h-4" />
                           {badge.label}
                         </span>
@@ -425,77 +416,62 @@ export const RecruiterSimulator = () => {
                     })()}
                   </div>
 
-                  <p className="text-sm text-slate-600 leading-relaxed pt-1">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
                     {activeReview.decisionReasoning}
                   </p>
                 </div>
 
-                {/* Score Gauge */}
-                <div className="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="relative w-28 h-28 flex items-center justify-center">
-                    <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                      <path
-                        className="text-slate-200"
-                        strokeWidth="3.2"
-                        stroke="currentColor"
-                        fill="none"
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                      />
-                      <path
-                        className={
-                          activeReview.recruiterScore >= 75
-                            ? 'text-emerald-500'
-                            : activeReview.recruiterScore >= 50
-                            ? 'text-indigo-500'
-                            : 'text-rose-500'
-                        }
-                        strokeDasharray={`${activeReview.recruiterScore}, 100`}
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        stroke="currentColor"
-                        fill="none"
-                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                      />
-                    </svg>
-                    <div className="absolute text-center">
-                      <span className="text-2xl font-black text-slate-900">{activeReview.recruiterScore}</span>
-                      <span className="text-[10px] text-slate-500 block font-semibold -mt-1">/ 100</span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-semibold text-slate-700 mt-2">Recruiter Compatibility</span>
+                {/* Score Gauge with MetricRing */}
+                <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-500/5 border border-slate-200/50 dark:border-slate-800/50">
+                  <MetricRing
+                    score={activeReview.recruiterScore}
+                    size={105}
+                    strokeWidth={8}
+                    label="Screening"
+                    color={
+                      activeReview.recruiterScore >= 75
+                        ? 'emerald'
+                        : activeReview.recruiterScore >= 50
+                        ? 'indigo'
+                        : 'rose'
+                    }
+                  />
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-2">
+                    Recruiter Score
+                  </span>
                 </div>
               </div>
 
               {/* 5 Pillar Breakdown */}
               {activeReview.detailedEvaluation && (
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-6 border-t border-slate-100">
-                  <div className="p-3 rounded-xl bg-slate-50 text-center">
-                    <p className="text-[11px] text-slate-500 font-medium">Relevance</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                  <div className="p-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/40 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Relevance</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       {activeReview.detailedEvaluation.resumeRelevanceScore || activeReview.recruiterScore}%
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 text-center">
-                    <p className="text-[11px] text-slate-500 font-medium">Tech Skills</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/40 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Skills</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       {activeReview.detailedEvaluation.technicalSkillsScore || activeReview.recruiterScore}%
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 text-center">
-                    <p className="text-[11px] text-slate-500 font-medium">Experience</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/40 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Experience</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       {activeReview.detailedEvaluation.experienceScore || activeReview.recruiterScore}%
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 text-center">
-                    <p className="text-[11px] text-slate-500 font-medium">Projects</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/40 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Projects</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       {activeReview.detailedEvaluation.projectsScore || activeReview.recruiterScore}%
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50 text-center">
-                    <p className="text-[11px] text-slate-500 font-medium">ATS Clarity</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                  <div className="p-3 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 border border-slate-200/40 dark:border-slate-800/40 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">ATS Clarity</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       {activeReview.detailedEvaluation.clarityAndAtsScore || 80}%
                     </p>
                   </div>
@@ -503,17 +479,30 @@ export const RecruiterSimulator = () => {
               )}
             </div>
 
+            {/* Recruiter 6-Second Attention Heatmap Simulator */}
+            <div className="glass-panel p-6 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    6-Second Recruiter Eye-Tracking Heatmap
+                  </h3>
+                  <p className="text-[11px] text-slate-500">Simulates where hiring managers focus during initial resume triage</p>
+                </div>
+              </div>
+              <RecruiterHeatmapSimulator />
+            </div>
+
             {/* Strengths & Red Flags */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Standout Strengths */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Candidate Strengths & Standouts
+              <div className="glass-panel p-5 space-y-3 border-emerald-500/20">
+                <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Key Standouts</span>
                 </h3>
                 <ul className="space-y-2">
                   {(activeReview.strengths || []).map((s, idx) => (
-                    <li key={idx} className="text-xs text-slate-700 flex items-start gap-2 bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-100/50">
+                    <li key={idx} className="text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2 bg-emerald-500/5 p-2 rounded-xl border border-emerald-500/10">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
                       <span>{s}</span>
                     </li>
@@ -522,14 +511,14 @@ export const RecruiterSimulator = () => {
               </div>
 
               {/* Red Flags & Weaknesses */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-rose-600" />
-                  Red Flags & Rejection Risks
+              <div className="glass-panel p-5 space-y-3 border-rose-500/20">
+                <h3 className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4" />
+                  <span>Rejection Risks</span>
                 </h3>
                 <ul className="space-y-2">
                   {[...(activeReview.redFlags || []), ...(activeReview.rejectionReasons || [])].slice(0, 5).map((r, idx) => (
-                    <li key={idx} className="text-xs text-slate-700 flex items-start gap-2 bg-rose-50/50 p-2.5 rounded-xl border border-rose-100/50">
+                    <li key={idx} className="text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2 bg-rose-500/5 p-2 rounded-xl border border-rose-500/10">
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
                       <span>{r}</span>
                     </li>
@@ -538,84 +527,21 @@ export const RecruiterSimulator = () => {
               </div>
             </div>
 
-            {/* Missing Qualifications & Weak Projects */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Missing Qualifications */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  Missing Required Qualifications
-                </h3>
-                {(!activeReview.missingQualifications || activeReview.missingQualifications.length === 0) ? (
-                  <p className="text-xs text-slate-500">No critical missing qualifications detected for this role.</p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {activeReview.missingQualifications.map((item, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-amber-50 text-amber-800 text-xs font-semibold rounded-lg border border-amber-200">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Missing Measurable Achievements */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-indigo-600" />
-                  Measurable Impact Opportunities
-                </h3>
-                <ul className="space-y-2">
-                  {(activeReview.missingMeasurableAchievements || []).map((m, idx) => (
-                    <li key={idx} className="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                      <span className="font-semibold text-slate-900">{m.area}: </span>
-                      <span>{m.feedback}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Weak Project Critique & Suggestions */}
-            {activeReview.weakProjectDescriptions?.length > 0 && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-indigo-600" />
-                  Project Descriptions: Recruiter Critique & Improvements
-                </h3>
-                <div className="space-y-3">
-                  {activeReview.weakProjectDescriptions.map((proj, idx) => (
-                    <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                      <h4 className="text-xs font-bold text-slate-900">{proj.projectTitle}</h4>
-                      <p className="text-xs text-slate-600">
-                        <span className="font-semibold text-rose-700">Recruiter Critique: </span>
-                        {proj.critique}
-                      </p>
-                      <div className="p-2.5 bg-indigo-50/70 border border-indigo-100 rounded-lg text-xs text-indigo-900">
-                        <span className="font-semibold">Suggested Fix: </span>
-                        {proj.suggestion}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Recommendations */}
             {activeReview.recommendations?.length > 0 && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Award className="w-4 h-4 text-violet-600" />
-                  Actionable Recommendations to Reach Shortlist
+              <div className="glass-panel p-5 space-y-3">
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <Award className="w-4 h-4 text-violet-500" />
+                  <span>Actionable Directives</span>
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {activeReview.recommendations.map((rec, idx) => (
-                    <div key={idx} className="p-3.5 rounded-xl bg-gradient-to-br from-slate-50 to-indigo-50/30 border border-slate-200 space-y-1">
-                      <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">
+                    <div key={idx} className="p-3 rounded-xl bg-slate-500/5 border border-slate-200/50 dark:border-slate-800/50 space-y-0.5">
+                      <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider block">
                         {rec.category || 'Strategy'}
                       </span>
-                      <p className="text-xs font-semibold text-slate-900">{rec.action}</p>
-                      <p className="text-[11px] text-slate-600">{rec.impact}</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white">{rec.action}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{rec.impact}</p>
                     </div>
                   ))}
                 </div>
