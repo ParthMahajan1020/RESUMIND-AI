@@ -60,6 +60,71 @@ const userSchema = new mongoose.Schema(
       default: 'Advance career, master modern full-stack architectures, and achieve target job readiness.',
       maxlength: 500
     },
+    headline: {
+      type: String,
+      default: 'Full Stack Engineer & AI Specialist',
+      trim: true
+    },
+    bio: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 1000
+    },
+    location: {
+      type: String,
+      default: 'San Francisco, CA',
+      trim: true
+    },
+    portfolioWebsite: {
+      type: String,
+      default: '',
+      trim: true
+    },
+    githubUrl: {
+      type: String,
+      default: '',
+      trim: true
+    },
+    linkedinUrl: {
+      type: String,
+      default: '',
+      trim: true
+    },
+    claimedSkills: {
+      type: [String],
+      default: []
+    },
+    education: [
+      {
+        degree: { type: String, default: '' },
+        school: { type: String, default: '' },
+        year: { type: String, default: '' }
+      }
+    ],
+    experience: [
+      {
+        title: { type: String, default: '' },
+        company: { type: String, default: '' },
+        period: { type: String, default: '' },
+        description: { type: String, default: '' }
+      }
+    ],
+    projects: [
+      {
+        name: { type: String, default: '' },
+        tech: { type: String, default: '' },
+        link: { type: String, default: '' },
+        description: { type: String, default: '' }
+      }
+    ],
+    certifications: [
+      {
+        name: { type: String, default: '' },
+        issuer: { type: String, default: '' },
+        year: { type: String, default: '' }
+      }
+    ],
     weeklyLearningHours: {
       type: Number,
       default: 5,

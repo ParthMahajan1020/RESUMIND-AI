@@ -147,7 +147,19 @@ export const updateProfile = async (req, res, next) => {
       careerGoals,
       weeklyLearningHours,
       notificationPreferences,
-      themePreference
+      themePreference,
+      profileImage,
+      headline,
+      bio,
+      location,
+      portfolioWebsite,
+      githubUrl,
+      linkedinUrl,
+      claimedSkills,
+      education,
+      experience,
+      projects,
+      certifications
     } = req.body;
 
     if (fullName) user.fullName = fullName.trim();
@@ -158,6 +170,18 @@ export const updateProfile = async (req, res, next) => {
     if (experienceLevel !== undefined) user.experienceLevel = experienceLevel;
     if (careerGoals !== undefined) user.careerGoals = careerGoals;
     if (weeklyLearningHours !== undefined) user.weeklyLearningHours = Number(weeklyLearningHours);
+    if (profileImage !== undefined) user.profileImage = profileImage;
+    if (headline !== undefined) user.headline = headline.trim();
+    if (bio !== undefined) user.bio = bio.trim();
+    if (location !== undefined) user.location = location.trim();
+    if (portfolioWebsite !== undefined) user.portfolioWebsite = portfolioWebsite.trim();
+    if (githubUrl !== undefined) user.githubUrl = githubUrl.trim();
+    if (linkedinUrl !== undefined) user.linkedinUrl = linkedinUrl.trim();
+    if (claimedSkills !== undefined) user.claimedSkills = claimedSkills;
+    if (education !== undefined) user.education = education;
+    if (experience !== undefined) user.experience = experience;
+    if (projects !== undefined) user.projects = projects;
+    if (certifications !== undefined) user.certifications = certifications;
     if (notificationPreferences !== undefined) {
       user.notificationPreferences = {
         ...user.notificationPreferences,

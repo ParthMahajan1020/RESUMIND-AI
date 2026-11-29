@@ -42,6 +42,14 @@ export const interviewService = {
   },
 
   /**
+   * Alias for getUserInterviews
+   * @returns {Promise<Object>}
+   */
+  async getHistory() {
+    return this.getUserInterviews();
+  },
+
+  /**
    * Get single interview details by ID
    * @param {string} id
    * @returns {Promise<Object>}

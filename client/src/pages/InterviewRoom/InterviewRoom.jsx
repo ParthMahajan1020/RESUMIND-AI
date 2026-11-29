@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Lightbulb,
   Mic,
+  MicOff,
 } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout.jsx';
 import interviewService from '../../services/interviewService.js';
@@ -44,6 +45,46 @@ export const InterviewRoom = () => {
   const [currentAnswer, setCurrentAnswer] = useState('');
   const [isSubmittingAnswer, setIsSubmittingAnswer] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+
+  // Toggle voice recognition
+  const toggleListening = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('Speech recognition is not supported in this browser. Please type your response.');
+      return;
+    }
+
+    if (isListening) {
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
+      recognition.onerror = () => setIsListening(false);
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        if (transcript) {
+          setCurrentAnswer((prev) => (prev ? `${prev} ${transcript.trim()}` : transcript.trim()));
+        }
+      };
+
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
 
   // Report State
   const [completedReport, setCompletedReport] = useState(null);
@@ -480,7 +521,7 @@ export const InterviewRoom = () => {
 
               {/* Real-time Voice Audio Visualizer */}
               <div className="hidden sm:block">
-                <AudioWaveVisualizer isSpeaking={isSubmittingAnswer} />
+                <AudioWaveVisualizer isSpeaking={isListening || isSubmittingAnswer} />
               </div>
 
               <button
@@ -546,9 +587,24 @@ export const InterviewRoom = () => {
                 <div className="glass-panel p-5 space-y-3">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <span>Draft Your Response</span>
-                    <span className="text-[10px] text-slate-400">
-                      {currentAnswer.length} chars
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={toggleListening}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                          isListening
+                            ? 'bg-rose-500 text-white animate-pulse'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-indigo-600'
+                        }`}
+                        title={isListening ? 'Stop voice recording' : 'Dictate answer with microphone'}
+                      >
+                        {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                        <span>{isListening ? 'Listening...' : 'Voice Dictate'}</span>
+                      </button>
+                      <span className="text-[10px] text-slate-400">
+                        {currentAnswer.length} chars
+                      </span>
+                    </div>
                   </div>
 
                   <form onSubmit={handleAnswerSubmit} className="space-y-3">
@@ -591,6 +647,12 @@ export const InterviewRoom = () => {
         {/* ======================================================== */}
         {viewState === 'REPORT' && completedReport && (
           <div className="space-y-6">
+            {/* Simulation Disclaimer Banner */}
+            <div className="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/60 text-xs text-indigo-700 dark:text-indigo-300 flex items-center justify-between gap-3">
+              <span>⚡ <strong>AI Simulation Notice:</strong> This interview debrief is a synthetic benchmark designed for practice preparation and does not constitute an official employer hiring decision.</span>
+              <span className="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 shrink-0">Practice Mode</span>
+            </div>
+
             {/* Executive Score Card with MetricRing */}
             <div className="glass-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1">

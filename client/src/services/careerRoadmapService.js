@@ -21,6 +21,14 @@ export const careerRoadmapService = {
   },
 
   /**
+   * Alias for getUserRoadmaps
+   * @returns {Promise<Object>}
+   */
+  async getRoadmap() {
+    return this.getUserRoadmaps();
+  },
+
+  /**
    * Get single roadmap by ID
    * @param {string} id
    * @returns {Promise<Object>}

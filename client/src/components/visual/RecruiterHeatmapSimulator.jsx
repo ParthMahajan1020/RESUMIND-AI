@@ -31,17 +31,17 @@ export const RecruiterHeatmapSimulator = ({
           </div>
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 block">
-              Attention Heatmap
+              Attention Heatmap (AI Simulation)
             </span>
             <span className="text-xs font-bold text-slate-900 dark:text-white">
-              6-Second Recruiter Eye-Tracking Gaze
+              6-Second Technical Screening Attention Map
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {/* Animated 6-Second Dial */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-black text-slate-800 dark:text-slate-200">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-black text-slate-800 dark:text-slate-200" title="Simulated screening window">
             <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
             <span>0{seconds}s scan</span>
           </div>

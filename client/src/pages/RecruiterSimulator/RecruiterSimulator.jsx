@@ -481,13 +481,18 @@ export const RecruiterSimulator = () => {
 
             {/* Recruiter 6-Second Attention Heatmap Simulator */}
             <div className="glass-panel p-6 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                    6-Second Recruiter Eye-Tracking Heatmap
+                    6-Second Recruiter Attention Simulation
                   </h3>
-                  <p className="text-[11px] text-slate-500">Simulates where hiring managers focus during initial resume triage</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    AI-modeled attention heuristics based on technical triage criteria. Not actual eye-tracking hardware.
+                  </p>
                 </div>
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 self-start sm:self-auto">
+                  Simulation Only
+                </span>
               </div>
               <RecruiterHeatmapSimulator />
             </div>

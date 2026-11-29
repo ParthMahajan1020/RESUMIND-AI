@@ -1,20 +1,24 @@
 import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar } from 'recharts';
 
+const defaultRadarData = [
+  { subject: 'ATS Quality', value: 70 },
+  { subject: 'Verified Skills', value: 50 },
+  { subject: 'Interview AI', value: 75 },
+  { subject: 'Roadmap Fit', value: 60 },
+  { subject: 'Readiness', value: 65 },
+  { subject: 'Recruiter Match', value: 70 },
+];
+
 export const SkillRadarGraph = ({
-  data = [
-    { subject: 'Architecture', value: 92 },
-    { subject: 'Algorithms', value: 85 },
-    { subject: 'Full Stack', value: 95 },
-    { subject: 'Database', value: 88 },
-    { subject: 'DevOps / Cloud', value: 78 },
-    { subject: 'Leadership', value: 82 },
-  ],
+  data = defaultRadarData,
   isDark = true,
 }) => {
+  const chartData = Array.isArray(data) && data.length > 0 ? data : defaultRadarData;
+
   return (
-    <div className="w-full h-64 select-none flex items-center justify-center">
-      <ResponsiveContainer width="100%" height="100%">
-        <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
+    <div className="w-full h-64 select-none flex items-center justify-center min-h-[256px]">
+      <ResponsiveContainer width="100%" height="100%" minHeight={200}>
+        <RadarChart cx="50%" cy="50%" outerRadius="75%" data={chartData}>
           <PolarGrid stroke={isDark ? '#1e293b' : '#e2e8f0'} />
           <PolarAngleAxis
             dataKey="subject"
