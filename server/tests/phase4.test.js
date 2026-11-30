@@ -607,6 +607,7 @@ ResuMind AI Platform (MERN Stack)
     if (mongoServer) {
       await mongoServer.stop();
     }
+    process.exit(passedTests === totalTests ? 0 : 1);
   }
 };
 

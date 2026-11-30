@@ -140,6 +140,60 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['system', 'light', 'dark'],
       default: 'system'
+    },
+    // Email OTP Verification
+    emailVerified: {
+      type: Boolean,
+      default: false
+    },
+    emailVerificationOtpHash: {
+      type: String,
+      select: false,
+      default: null
+    },
+    emailVerificationOtpExpiresAt: {
+      type: Date,
+      default: null
+    },
+    emailVerificationAttempts: {
+      type: Number,
+      default: 0
+    },
+    emailVerificationResendAt: {
+      type: Date,
+      default: null
+    },
+    // Password Reset OTP & Token
+    passwordResetOtpHash: {
+      type: String,
+      select: false,
+      default: null
+    },
+    passwordResetOtpExpiresAt: {
+      type: Date,
+      default: null
+    },
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+      default: null
+    },
+    passwordResetTokenExpiresAt: {
+      type: Date,
+      default: null
+    },
+    passwordResetAttempts: {
+      type: Number,
+      default: 0
+    },
+    passwordResetResendAt: {
+      type: Date,
+      default: null
+    },
+    // Session Revocation & Token Versioning
+    tokenVersion: {
+      type: Number,
+      default: 0
     }
   },
   {
@@ -163,10 +217,13 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Never expose password hash or internal version key in JSON responses
+// Never expose password hash, OTP hashes, reset tokens, or internal version key in JSON responses
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
+    delete ret.emailVerificationOtpHash;
+    delete ret.passwordResetOtpHash;
+    delete ret.passwordResetTokenHash;
     delete ret.__v;
     return ret;
   }

@@ -43,6 +43,30 @@ export const protect = async (req, res, next) => {
         });
       }
 
+      // Enforce cross-device session invalidation via tokenVersion
+      if (
+        decoded.tokenVersion !== undefined &&
+        user.tokenVersion !== undefined &&
+        decoded.tokenVersion !== user.tokenVersion
+      ) {
+        return res.status(401).json({
+          success: false,
+          message: 'Session has been invalidated due to a security update or password reset. Please log in again.'
+        });
+      }
+
+      // Enforce email verification for protected routes (when enabled)
+      if (
+        user.emailVerified === false &&
+        (process.env.REQUIRE_EMAIL_VERIFICATION === 'true' || process.env.NODE_ENV !== 'test')
+      ) {
+        return res.status(403).json({
+          success: false,
+          requiresEmailVerification: true,
+          message: 'Your email has not been verified yet. Please verify your email to access this resource.'
+        });
+      }
+
       req.user = user;
       next();
     } catch (err) {

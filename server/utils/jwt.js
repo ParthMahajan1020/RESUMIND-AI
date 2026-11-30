@@ -17,18 +17,26 @@ export const getCookieOptions = () => {
 };
 
 /**
- * Generate a JWT token for a user
+ * Generate a JWT token for a user with optional tokenVersion for session invalidation
  * @param {string} userId - User's MongoDB ID
+ * @param {number} [tokenVersion=0] - Active session token version
  * @returns {string} Signed JWT
  */
-export const generateToken = (userId) => {
+export const generateToken = (userId, tokenVersion = 0) => {
   if (!process.env.JWT_SECRET) {
     throw new Error('JWT_SECRET is not configured in environment variables');
   }
 
-  return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
-    expiresIn: '7d'
-  });
+  return jwt.sign(
+    {
+      id: userId,
+      tokenVersion: typeof tokenVersion === 'number' ? tokenVersion : 0
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: '7d'
+    }
+  );
 };
 
 /**

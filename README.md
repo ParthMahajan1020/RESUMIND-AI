@@ -228,6 +228,8 @@ server/
 
 ## 12. Authentication and Authorization
 
+- **Email OTP Verification (Brevo):** Account registration requires 6-digit email OTP verification before session activation. OTPs are hashed with `bcryptjs`, expire in 10 minutes, enforce rate-limiting (30s cooldown), and lock after 5 failed attempts.
+- **Forgot / Reset Password Flow:** Secure password reset via 6-digit email OTP with enumeration protection (generic response regardless of email existence). Password resets immediately terminate existing sessions.
 - **Stateless JWT Tokens:** Authentication utilizes signed JSON Web Tokens (`resumind_token`) stored in `httpOnly`, `sameSite: strict` cookies to prevent XSS credential theft.
 - **Password Protection:** Passwords are encrypted with `bcryptjs` using 12 salt rounds before persisting to MongoDB.
 - **Route Authorization (`protect` middleware):** Every protected endpoint validates the active session cookie, loads the authenticated user, and attaches `req.user`.
@@ -238,8 +240,14 @@ server/
 ## 13. API Documentation
 
 ### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Create account and establish session.
-- `POST /api/auth/login` — Authenticate credentials and set HTTP-only cookie.
+- `POST /api/auth/register` — Create account and dispatch 6-digit email verification OTP.
+- `POST /api/auth/verify-email-otp` — Verify registration OTP and activate session with HTTP-only cookie.
+- `POST /api/auth/resend-email-otp` — Resend registration verification OTP (30s cooldown).
+- `POST /api/auth/login` — Authenticate credentials and set HTTP-only cookie (blocks unverified emails).
+- `POST /api/auth/forgot-password` — Request 6-digit password reset OTP (anti-enumeration response).
+- `POST /api/auth/verify-reset-otp` — Validate password reset OTP.
+- `POST /api/auth/reset-password` — Update password using verified OTP and terminate active sessions.
+- `POST /api/auth/resend-reset-otp` — Resend password reset OTP (30s cooldown).
 - `POST /api/auth/logout` — Invalidate session and clear cookie.
 - `GET /api/auth/me` — Retrieve active user session profile.
 - `PUT /api/auth/profile` — Update professional identity, goals, and preferences.
@@ -320,6 +328,11 @@ JWT_SECRET=your_super_secret_jwt_key_at_least_32_characters_long
 CLIENT_URL=http://localhost:5173
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.1-flash-lite
+
+# Brevo Transactional Email Service
+BREVO_API_KEY=your_brevo_api_key_here
+BREVO_SENDER_EMAIL=support@resumind.ai
+BREVO_SENDER_NAME=RESUMIND AI
 ```
 
 ### Frontend (`client/.env`)

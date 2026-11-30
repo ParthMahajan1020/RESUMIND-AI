@@ -59,8 +59,10 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        message: error.customMessage || 'Login failed. Please check your credentials.',
-        errors: error.errors || [],
+        requiresEmailVerification: error.response?.data?.requiresEmailVerification || false,
+        email: error.response?.data?.email || credentials.email,
+        message: error.response?.data?.message || error.customMessage || 'Login failed. Please check your credentials.',
+        errors: error.response?.data?.errors || error.errors || [],
       };
     }
   };
@@ -69,6 +71,14 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     try {
       const data = await authService.register(userData);
+      if (data && data.requiresEmailVerification) {
+        return {
+          success: true,
+          requiresEmailVerification: true,
+          email: data.email,
+          message: data.message
+        };
+      }
       if (data && data.success && data.user) {
         setUser(data.user);
         return { success: true, user: data.user };
@@ -77,8 +87,45 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        message: error.customMessage || 'Registration failed. Please try again.',
-        errors: error.errors || [],
+        message: error.response?.data?.message || error.customMessage || 'Registration failed. Please try again.',
+        errors: error.response?.data?.errors || error.errors || [],
+      };
+    }
+  };
+
+  // Verify Registration Email OTP
+  const verifyEmailOtp = async ({ email, otp }) => {
+    try {
+      const data = await authService.verifyEmailOtp({ email, otp });
+      if (data && data.success && data.user) {
+        setUser(data.user);
+        return { success: true, user: data.user, message: data.message };
+      }
+      return { success: false, message: data?.message || 'Verification failed' };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || error.customMessage || 'Verification failed. Please try again.',
+        remainingAttempts: error.response?.data?.remainingAttempts,
+        errors: error.response?.data?.errors || error.errors || [],
+      };
+    }
+  };
+
+  // Resend Registration Email OTP
+  const resendEmailOtp = async ({ email }) => {
+    try {
+      const data = await authService.resendEmailOtp({ email });
+      return {
+        success: true,
+        message: data?.message || 'Verification code resent.',
+        resendAfter: data?.resendAfter || 30
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || error.customMessage || 'Failed to resend code.',
+        retryAfter: error.response?.data?.retryAfter
       };
     }
   };
@@ -116,6 +163,8 @@ export const AuthProvider = ({ children }) => {
     loading,
     isAuthenticated: Boolean(user),
     register,
+    verifyEmailOtp,
+    resendEmailOtp,
     login,
     logout,
     updateUser,

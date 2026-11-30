@@ -7,6 +7,8 @@ import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Auth/Login.jsx';
 import Register from './pages/Auth/Register.jsx';
+import ForgotPassword from './pages/Auth/ForgotPassword.jsx';
+import ResetPassword from './pages/Auth/ResetPassword.jsx';
 import Dashboard from './pages/Dashboard/Dashboard.jsx';
 import ResumeAnalysis from './pages/ResumeAnalysis/ResumeAnalysis.jsx';
 import JobMatcher from './pages/JobMatcher/JobMatcher.jsx';
@@ -47,6 +49,22 @@ function App() {
             element={
               <ProtectedRoute guestOnly>
                 <Register />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <ProtectedRoute guestOnly>
+                <ForgotPassword />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <ProtectedRoute guestOnly>
+                <ResetPassword />
               </ProtectedRoute>
             }
           />
