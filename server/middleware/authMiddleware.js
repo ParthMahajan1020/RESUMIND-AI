@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { COOKIE_NAME } from '../utils/jwt.js';
+import { runWithAIContext, inferFeatureFromUrl } from '../services/ai/aiProvider.js';
+import { attachActivityTracker } from './activityTrackerMiddleware.js';
 
 /**
  * Authentication middleware protecting private routes
@@ -43,6 +45,23 @@ export const protect = async (req, res, next) => {
         });
       }
 
+      // Enforce account lifecycle status (suspended / pending deletion)
+      if (user.accountStatus === 'suspended') {
+        return res.status(403).json({
+          success: false,
+          accountStatus: 'suspended',
+          message: 'Your account has been suspended. Please contact support.'
+        });
+      }
+
+      if (user.accountStatus === 'pending_deletion') {
+        return res.status(403).json({
+          success: false,
+          accountStatus: 'pending_deletion',
+          message: 'Your account is scheduled for deletion and cannot access this resource.'
+        });
+      }
+
       // Enforce cross-device session invalidation via tokenVersion
       if (
         decoded.tokenVersion !== undefined &&
@@ -68,7 +87,14 @@ export const protect = async (req, res, next) => {
       }
 
       req.user = user;
-      next();
+      attachActivityTracker(req, res);
+      runWithAIContext(
+        {
+          userId: user._id,
+          feature: inferFeatureFromUrl(req.originalUrl)
+        },
+        next
+      );
     } catch (err) {
       // Differentiate between expired and invalid/malformed tokens
       if (err.name === 'TokenExpiredError') {

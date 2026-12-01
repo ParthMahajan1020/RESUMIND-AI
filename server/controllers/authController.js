@@ -7,6 +7,7 @@ import {
   sendPasswordResetOtpEmail,
   sendPasswordResetSuccessEmail
 } from '../services/emailService.js';
+import { logUserActivity } from '../services/activityService.js';
 
 // Helper: Generate cryptographically secure 6-digit numeric OTP
 const generateNumericOtp = () => {
@@ -93,6 +94,15 @@ export const register = async (req, res, next) => {
       }
 
       // Do NOT set cookie or issue token until verified
+      await logUserActivity({
+        userId: user._id,
+        eventType: 'USER_REGISTERED',
+        category: 'auth',
+        resourceType: 'User',
+        resourceId: user._id,
+        metadata: { emailVerified: false }
+      });
+
       return res.status(201).json({
         success: true,
         message: 'Registration initiated. Verification OTP sent to your email.',
@@ -207,6 +217,14 @@ export const verifyEmailOtp = async (req, res, next) => {
     // Issue JWT with tokenVersion and set HTTP-only cookie
     const token = generateToken(user._id, user.tokenVersion || 0);
     setAuthCookie(res, token);
+
+    await logUserActivity({
+      userId: user._id,
+      eventType: 'EMAIL_VERIFIED',
+      category: 'auth',
+      resourceType: 'User',
+      resourceId: user._id
+    });
 
     res.status(200).json({
       success: true,
@@ -325,9 +343,37 @@ export const login = async (req, res, next) => {
       });
     }
 
+    // Enforce account lifecycle status
+    if (user.accountStatus === 'suspended') {
+      return res.status(403).json({
+        success: false,
+        accountStatus: 'suspended',
+        message: 'Your account has been suspended. Please contact support.'
+      });
+    }
+    if (user.accountStatus === 'pending_deletion') {
+      return res.status(403).json({
+        success: false,
+        accountStatus: 'pending_deletion',
+        message: 'Your account is scheduled for deletion and cannot be accessed.'
+      });
+    }
+
+    // Track lastLoginAt
+    user.lastLoginAt = new Date();
+    await user.save();
+
     // Generate JWT with tokenVersion and set HTTP-only cookie
     const token = generateToken(user._id, user.tokenVersion || 0);
     setAuthCookie(res, token);
+
+    await logUserActivity({
+      userId: user._id,
+      eventType: 'USER_LOGGED_IN',
+      category: 'auth',
+      resourceType: 'User',
+      resourceId: user._id
+    });
 
     res.status(200).json({
       success: true,

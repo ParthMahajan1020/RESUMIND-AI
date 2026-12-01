@@ -8,7 +8,8 @@
     <script>
       (function() {
         try {
-          var saved = localStorage.getItem('resumind_theme');
+          var isAdmin = window.location.pathname.startsWith('/admin');
+          var saved = localStorage.getItem(isAdmin ? 'resumind_admin_theme' : 'resumind_theme');
           var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (saved === 'dark' || (!saved && systemDark) || (saved === 'system' && systemDark)) {
             document.documentElement.classList.add('dark');

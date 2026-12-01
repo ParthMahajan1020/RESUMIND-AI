@@ -511,3 +511,63 @@ RESUMIND-AI/
 ## 30. License Information
 
 This project is licensed under the **ISC License**. See the `LICENSE` file for details.
+
+---
+
+## 31. Admin Control Center Architecture & Governance
+
+RESUMIND AI includes an integrated, enterprise-grade **Admin Control Center** accessible at `/admin/*` with completely isolated authentication, role-based access control (RBAC), independent theme state (`resumind_admin_theme`), real-time MongoDB analytics, user activity telemetry, Gemini AI usage/cost intelligence, live system health pings, and an append-only audit log.
+
+### Admin Roles & Permission Matrix
+
+| Role | Capabilities |
+|---|---|
+| `SUPER_ADMIN` | Full platform access: manage administrators, manage users, view/export audit logs, configure AI pricing & platform settings |
+| `ADMIN` | Manage users (suspend, reactivate, deletion request, support notes, audited sensitive access), view activity, AI analytics, platform analytics, audit logs |
+| `SUPPORT_ADMIN` | View authorized user profiles, add support notes, view user activity & system health; cannot suspend users, manage admins, or edit settings |
+| `ANALYST` | Read-only access to anonymized analytics and AI usage trends; cannot access user PII or modify accounts |
+
+### Provisioning the Initial Super Admin
+
+Administrator accounts can **never** be created through public registration. Provision the initial `SUPER_ADMIN` via the controlled CLI script:
+
+```bash
+# Option A: Interactive terminal prompt
+npm --prefix server run seed:admin
+
+# Option B: Via environment variables in server/.env (ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD, ADMIN_SEED_NAME)
+npm --prefix server run seed:admin
+```
+
+### Multi-Factor Authentication (MFA)
+
+- All administrator sign-ins enforce **Email OTP MFA** via Brevo (`BREVO_API_KEY`, or `BREVO_MOCK=true` in local development/test).
+- Credentials are verified first (`POST /api/admin/auth/login`), issuing a short-lived hashed challenge token and dispatching a 6-digit OTP (5-minute expiry, 5-attempt lockout, 30s resend cooldown).
+- Completing `POST /api/admin/auth/mfa/verify` issues an HTTP-only `resumind_admin_token` cookie scoped with `audience: 'resumind-admin'`, `issuer: 'resumind-ai'`, and `tokenVersion`.
+
+### Admin API Endpoints (`/api/admin`)
+
+- **Auth:** `POST /auth/login`, `POST /auth/mfa/verify`, `POST /auth/mfa/resend`, `POST /auth/logout`, `GET /auth/me`, `PATCH /auth/profile`, `PATCH /auth/password`
+- **Dashboard:** `GET /dashboard/overview`, `GET /dashboard/trends`, `GET /dashboard/feature-usage`
+- **User Management:** `GET /users`, `GET /users/export`, `GET /users/:id`, `GET /users/:id/activity`, `PATCH /users/:id/status`, `POST /users/:id/notes`, `POST /users/:id/deletion-request`, `POST /users/:id/sensitive-access`
+- **Activity Monitoring:** `GET /activity`, `GET /activity/:id`
+- **AI Intelligence:** `GET /ai-usage/overview`, `GET /ai-usage/trends`, `GET /ai-usage/by-feature`, `GET /ai-usage/by-user`
+- **Platform Analytics:** `GET /analytics/users`, `GET /analytics/features`, `GET /analytics/engagement`
+- **System Health:** `GET /system/health`, `GET /system/metrics`, `GET /system/events`
+- **Audit Logs (Append-Only):** `GET /audit-logs`, `GET /audit-logs/export`
+- **Settings & Team:** `GET /settings`, `PATCH /settings`, `GET /settings/admins`, `POST /settings/admins`, `PATCH /settings/admins/:id`
+
+### Activity & AI Usage Tracking
+
+- **User Activity (`UserActivity`):** Records 20+ lifecycle and feature events. `sanitizeActivityMetadata` recursively redacts `password`, `otp`, `token`, `apiKey`, `rawText`, `extractedText`, and `transcript` before persistence.
+- **AI Usage (`AIUsageLog`):** Automatically instruments `aiProvider` via `AsyncLocalStorage` to record latency, status (`success`, `failed`, `rate_limited`), token counts from Gemini `usageMetadata` (explicitly marked unavailable if not returned), and configurable estimated costs from `PlatformSetting`.
+
+### Testing Admin Security & Integration
+
+```bash
+# Run dedicated Admin security, RBAC, and integration suite (16 tests)
+npm --prefix server run test:admin
+
+# Run complete backend test suite (all phases + OTP + security audit + admin)
+npm --prefix server test
+```

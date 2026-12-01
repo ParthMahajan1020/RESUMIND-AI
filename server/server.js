@@ -1,5 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import connectDB from './config/db.js';
@@ -19,12 +21,15 @@ import applicationAssistantRoutes from './routes/applicationAssistantRoutes.js';
 import jobApplicationRoutes from './routes/jobApplicationRoutes.js';
 import companyIntelligenceRoutes from './routes/companyIntelligenceRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import { securityHeaders } from './middleware/securityMiddleware.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 
-// Load environment variables
-dotenv.config();
+// Load environment variables reliably regardless of CWD
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
 
@@ -57,7 +62,7 @@ app.use(
       }
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
@@ -139,6 +144,9 @@ app.use('/api/company-intelligence', companyIntelligenceRoutes);
 // Phase 5: Notification Center routes
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/notification', notificationRoutes);
+
+// Admin Control Center routes (Isolated Admin Auth + RBAC)
+app.use('/api/admin', adminRoutes);
 
 // Centralized error handling
 app.use(notFound);

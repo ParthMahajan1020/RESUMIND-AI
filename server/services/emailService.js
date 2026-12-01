@@ -337,9 +337,44 @@ export const sendPasswordResetSuccessEmail = async (email, fullName = '') => {
   });
 };
 
+/**
+ * Send Administrator MFA verification OTP email
+ */
+export const sendAdminMfaOtpEmail = async (email, otp, fullName = '') => {
+  const greeting = fullName ? `Hello <strong>${fullName}</strong>,` : 'Hello Administrator,';
+  const html = renderEmailTemplate({
+    title: 'Admin MFA Verification',
+    preheader: `Your RESUMIND AI Admin Control Center MFA code is ${otp}. Valid for 5 minutes.`,
+    content: `
+      <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1; margin-top: 0;">
+        ${greeting}
+      </p>
+      <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+        A sign-in attempt to the <strong>RESUMIND AI Admin Control Center</strong> requires multi-factor verification. Enter the 6-digit code below:
+      </p>
+      <div class="otp-card">
+        <div class="otp-code">${otp}</div>
+        <div class="badge-timer">⏱ Expires in 5 minutes (maximum 5 attempts)</div>
+      </div>
+      <p style="font-size: 13px; line-height: 1.6; color: #f43f5e; margin-bottom: 0;">
+        If you did not initiate this administrator sign-in, alert your Super Admin immediately and rotate your credentials.
+      </p>
+    `,
+    footerNote: 'RESUMIND AI Security & Governance'
+  });
+
+  return sendEmail({
+    to: email,
+    subject: `RESUMIND AI Admin — MFA Verification Code: ${otp}`,
+    html,
+    text: `Your RESUMIND AI Admin MFA verification code is: ${otp}. It expires in 5 minutes.`
+  });
+};
+
 export default {
   sendEmail,
   sendRegistrationOtpEmail,
   sendPasswordResetOtpEmail,
-  sendPasswordResetSuccessEmail
+  sendPasswordResetSuccessEmail,
+  sendAdminMfaOtpEmail
 };

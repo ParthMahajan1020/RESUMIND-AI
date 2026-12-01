@@ -64,3 +64,4 @@ class RateLimiter {
 
 export const apiRateLimiter = new RateLimiter(60 * 1000, 200).middleware();
 export const authRateLimiter = new RateLimiter(60 * 1000, 30).middleware();
+export const adminAuthRateLimiter = new RateLimiter(15 * 60 * 1000, 20).middleware();

@@ -26,6 +26,102 @@ import Profile from './pages/Profile/Profile.jsx';
 import Settings from './pages/Settings/Settings.jsx';
 import Notifications from './pages/Notifications/Notifications.jsx';
 
+// Admin Control Center
+import { AdminThemeProvider } from './context/AdminThemeContext.jsx';
+import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
+import AdminProtectedRoute from './components/admin/AdminProtectedRoute.jsx';
+import AdminLogin from './pages/Admin/AdminLogin.jsx';
+import AdminOverview from './pages/Admin/AdminOverview.jsx';
+import AdminUsers from './pages/Admin/AdminUsers.jsx';
+import AdminActivity from './pages/Admin/AdminActivity.jsx';
+import AdminAIUsage from './pages/Admin/AdminAIUsage.jsx';
+import AdminAnalytics from './pages/Admin/AdminAnalytics.jsx';
+import AdminSystemHealth from './pages/Admin/AdminSystemHealth.jsx';
+import AdminAuditLogs from './pages/Admin/AdminAuditLogs.jsx';
+import AdminSettings from './pages/Admin/AdminSettings.jsx';
+
+const AdminRouteGroup = () => (
+  <AdminThemeProvider>
+    <AdminAuthProvider>
+      <Routes>
+        <Route
+          path="login"
+          element={
+            <AdminProtectedRoute guestOnly>
+              <AdminLogin />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          index
+          element={
+            <AdminProtectedRoute>
+              <AdminOverview />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <AdminProtectedRoute requiredPermission="users:view">
+              <AdminUsers />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="activity"
+          element={
+            <AdminProtectedRoute requiredPermission="activity:view">
+              <AdminActivity />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="ai-usage"
+          element={
+            <AdminProtectedRoute requiredPermission="ai_usage:view">
+              <AdminAIUsage />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="analytics"
+          element={
+            <AdminProtectedRoute requiredPermission="analytics:view">
+              <AdminAnalytics />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="system-health"
+          element={
+            <AdminProtectedRoute requiredPermission="system:view">
+              <AdminSystemHealth />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="audit-logs"
+          element={
+            <AdminProtectedRoute requiredPermission="audit_logs:view">
+              <AdminAuditLogs />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <AdminProtectedRoute requiredPermission="settings:view">
+              <AdminSettings />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    </AdminAuthProvider>
+  </AdminThemeProvider>
+);
+
 function App() {
   return (
     <ThemeProvider>
@@ -198,6 +294,9 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* Admin Control Center Routes (Isolated Auth & Theme) */}
+          <Route path="/admin/*" element={<AdminRouteGroup />} />
 
           {/* Fallback to Landing */}
           <Route path="*" element={<Navigate to="/" replace />} />

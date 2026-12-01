@@ -194,12 +194,66 @@ const userSchema = new mongoose.Schema(
     tokenVersion: {
       type: Number,
       default: 0
-    }
+    },
+    // Account Lifecycle & Administration
+    accountStatus: {
+      type: String,
+      enum: ['active', 'suspended', 'pending_deletion'],
+      default: 'active'
+    },
+    suspendedAt: {
+      type: Date,
+      default: null
+    },
+    suspendedReason: {
+      type: String,
+      default: '',
+      maxlength: 500
+    },
+    suspendedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Admin',
+      default: null
+    },
+    deletionRequestedAt: {
+      type: Date,
+      default: null
+    },
+    deletionReason: {
+      type: String,
+      default: '',
+      maxlength: 500
+    },
+    deletionRequestedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Admin',
+      default: null
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null
+    },
+    authSource: {
+      type: String,
+      default: 'email',
+      trim: true
+    },
+    supportNotes: [
+      {
+        note: { type: String, required: true, maxlength: 1000 },
+        adminId: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin' },
+        adminEmail: { type: String, default: '' },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ]
   },
   {
     timestamps: true
   }
 );
+
+userSchema.index({ accountStatus: 1, emailVerified: 1, createdAt: -1 });
+userSchema.index({ lastLoginAt: -1 });
 
 // Hash password before saving (modern async Mongoose middleware without callback-style next)
 userSchema.pre('save', async function () {

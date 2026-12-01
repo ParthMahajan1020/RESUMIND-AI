@@ -1,6 +1,8 @@
 import fs from 'fs';
 import Resume from '../models/Resume.js';
 import extractionService from '../services/extractionService.js';
+import { logUserActivity } from '../services/activityService.js';
+import { logSystemEvent } from '../services/systemEventService.js';
 
 /**
  * @desc    Upload a new resume file and extract its text content
@@ -50,6 +52,30 @@ export const uploadResume = async (req, res, next) => {
       extractionWarning: extractionResult.warning || null,
       extractionError: extractionResult.error || null,
     });
+
+    await logUserActivity({
+      userId: req.user._id,
+      eventType: 'RESUME_UPLOADED',
+      category: 'resume',
+      resourceType: 'Resume',
+      resourceId: resume._id,
+      outcome: isExtractionFailed ? 'failure' : 'success',
+      metadata: {
+        fileType: resume.fileType,
+        fileSize: resume.fileSize,
+        wordCount: resume.wordCount,
+        processingStatus: resume.processingStatus
+      }
+    });
+
+    if (isExtractionFailed) {
+      await logSystemEvent({
+        service: 'upload',
+        severity: 'warning',
+        eventType: 'RESUME_EXTRACTION_FAILED',
+        message: `Text extraction failed for uploaded file (${resume.fileType}): ${extractionResult.error}`
+      });
+    }
 
     res.status(201).json({
       success: true,
