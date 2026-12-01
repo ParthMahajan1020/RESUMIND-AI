@@ -425,18 +425,21 @@ The repository includes an automated CI/CD pipeline configured in `.github/workf
 
 ## 24. Deployment Instructions
 
-### Monorepo Setup (Render / Railway / Fly.io)
-1. **Deploy MongoDB Atlas:** Create an M10+ replica set with network whitelist.
-2. **Deploy Backend Service:**
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the complete step-by-step cloud deployment guide.
+
+### Render Backend + Vercel Frontend + MongoDB Atlas
+1. **MongoDB Atlas:** Target database `RESUMIND_AI` with restricted Network Access and automated backups.
+2. **Backend Service (Render — `render.yaml`):**
    - Root directory: `server`
    - Build command: `npm ci --omit=dev`
-   - Start command: `node server.js`
-   - Health check: `/api/health`
-3. **Deploy Frontend (Vercel / Cloudflare Pages / Netlify):**
+   - Start command: `npm start`
+   - Health check path: `/health`
+   - Storage: `STORAGE_PROVIDER=gridfs` (default in production) or private S3/R2 (`STORAGE_PROVIDER=s3`)
+3. **Frontend (Vercel — `client/vercel.json`):**
    - Root directory: `client`
    - Build command: `npm run build`
    - Output directory: `dist`
-   - Environment Variable: `VITE_API_URL=https://your-api-domain.com/api`
+   - Environment Variable: `VITE_API_BASE_URL=https://your-backend.onrender.com/api`
 
 ---
 

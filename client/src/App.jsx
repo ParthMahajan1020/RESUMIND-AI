@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -31,19 +32,27 @@ import { AdminThemeProvider } from './context/AdminThemeContext.jsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
 import AdminProtectedRoute from './components/admin/AdminProtectedRoute.jsx';
 import AdminLogin from './pages/Admin/AdminLogin.jsx';
-import AdminOverview from './pages/Admin/AdminOverview.jsx';
-import AdminUsers from './pages/Admin/AdminUsers.jsx';
-import AdminActivity from './pages/Admin/AdminActivity.jsx';
-import AdminAIUsage from './pages/Admin/AdminAIUsage.jsx';
-import AdminAnalytics from './pages/Admin/AdminAnalytics.jsx';
-import AdminSystemHealth from './pages/Admin/AdminSystemHealth.jsx';
-import AdminAuditLogs from './pages/Admin/AdminAuditLogs.jsx';
-import AdminSettings from './pages/Admin/AdminSettings.jsx';
+
+const AdminOverview = lazy(() => import('./pages/Admin/AdminOverview.jsx'));
+const AdminUsers = lazy(() => import('./pages/Admin/AdminUsers.jsx'));
+const AdminActivity = lazy(() => import('./pages/Admin/AdminActivity.jsx'));
+const AdminAIUsage = lazy(() => import('./pages/Admin/AdminAIUsage.jsx'));
+const AdminAnalytics = lazy(() => import('./pages/Admin/AdminAnalytics.jsx'));
+const AdminSystemHealth = lazy(() => import('./pages/Admin/AdminSystemHealth.jsx'));
+const AdminAuditLogs = lazy(() => import('./pages/Admin/AdminAuditLogs.jsx'));
+const AdminSettings = lazy(() => import('./pages/Admin/AdminSettings.jsx'));
+
+const AdminFallback = () => (
+  <div className="min-h-screen bg-slate-50 dark:bg-[#060913] flex items-center justify-center">
+    <div className="w-7 h-7 rounded-lg border-2 border-indigo-500 border-t-transparent animate-spin" />
+  </div>
+);
 
 const AdminRouteGroup = () => (
   <AdminThemeProvider>
     <AdminAuthProvider>
-      <Routes>
+      <Suspense fallback={<AdminFallback />}>
+        <Routes>
         <Route
           path="login"
           element={
@@ -117,7 +126,8 @@ const AdminRouteGroup = () => (
           }
         />
         <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </AdminAuthProvider>
   </AdminThemeProvider>
 );
@@ -200,6 +210,14 @@ function App() {
           />
           <Route
             path="/interview"
+            element={
+              <ProtectedRoute>
+                <InterviewRoom />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/interview-room"
             element={
               <ProtectedRoute>
                 <InterviewRoom />

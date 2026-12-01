@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
@@ -33,9 +34,12 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
 
+// Trust reverse proxy (Render / Vercel / Nginx) for accurate req.ip & secure cookies
+app.set('trust proxy', 1);
+
 // Body parsing middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Cookie parsing middleware
 app.use(cookieParser());
@@ -44,22 +48,35 @@ app.use(cookieParser());
 app.use(securityHeaders);
 app.use(apiRateLimiter);
 
-// CORS configuration with credentials support
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:5173',
-  'http://localhost:5173',
-  'http://localhost:3000'
-];
+// CORS configuration with credentials support (supports comma-separated CLIENT_URL / CORS_ORIGINS)
+const configuredOrigins = [
+  ...(process.env.CLIENT_URL || '').split(','),
+  ...(process.env.CORS_ORIGINS || '').split(',')
+]
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...configuredOrigins,
+    ...(process.env.NODE_ENV !== 'production'
+      ? ['http://localhost:5173', 'http://localhost:3000']
+      : [])
+  ])
+);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, Postman, automated tests)
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('CORS policy: Not allowed by CORS'));
+      // Allow requests with no origin (server-to-server health checks, curl, automated tests)
+      if (!origin) {
+        return callback(null, true);
       }
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('CORS policy: Origin not allowed'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -67,7 +84,7 @@ app.use(
   })
 );
 
-// Primary Health check endpoint (GET /)
+// Primary Root endpoint (GET /)
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
@@ -75,17 +92,39 @@ app.get('/', (req, res) => {
   });
 });
 
-// Secondary Health check endpoint (GET /api/health)
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'RESUMIND AI Backend API is running',
+// Render & Production Health Check endpoint (GET /health & GET /api/health)
+const buildHealthHandler = async (req, res) => {
+  const dbReadyState = mongoose.connection.readyState;
+  let dbConnected = dbReadyState === 1;
+
+  if (dbConnected && mongoose.connection.db) {
+    try {
+      await mongoose.connection.db.admin().ping();
+    } catch {
+      dbConnected = false;
+    }
+  }
+
+  const statusCode = dbConnected ? 200 : 503;
+  res.status(statusCode).json({
+    success: dbConnected,
+    status: dbConnected ? 'healthy' : 'degraded',
+    message: dbConnected
+      ? 'RESUMIND AI Backend API is running'
+      : 'Database connection unavailable',
+    database: {
+      connected: dbConnected,
+      readyState: dbReadyState
+    },
     timestamp: new Date().toISOString(),
     uptime: Math.round(process.uptime()),
     memoryUsage: process.memoryUsage(),
     environment: process.env.NODE_ENV || 'development'
   });
-});
+};
+
+app.get('/health', buildHealthHandler);
+app.get('/api/health', buildHealthHandler);
 
 // Authentication routes (Base URL: /api/auth)
 app.use('/api/auth', authRoutes);
@@ -153,14 +192,37 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 // Start server only after MongoDB connects successfully (when not in test mode)
 if (process.env.NODE_ENV !== 'test') {
   try {
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`);
+    const server = app.listen(PORT, HOST, () => {
+      console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on http://${HOST}:${PORT}`);
     });
+
+    const gracefulShutdown = async (signal) => {
+      console.log(`[SHUTDOWN] Received ${signal}. Closing HTTP server and MongoDB connection...`);
+      server.close(async () => {
+        try {
+          await mongoose.connection.close(false);
+          console.log('[SHUTDOWN] Clean exit complete.');
+          process.exit(0);
+        } catch (err) {
+          console.error('[SHUTDOWN ERROR]', err.message);
+          process.exit(1);
+        }
+      });
+
+      setTimeout(() => {
+        console.error('[SHUTDOWN] Forced exit after timeout.');
+        process.exit(1);
+      }, 10000).unref();
+    };
+
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
   } catch (error) {
     console.error(`Failed to start server: ${error.message}`);
     process.exit(1);

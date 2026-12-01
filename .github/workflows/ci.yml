@@ -33,11 +33,12 @@ jobs:
       - name: Install Server Dependencies
         run: npm ci
 
-      - name: Run Complete Automated Test Suites (Phases 1-5)
+      - name: Run Complete Automated Test Suites
         run: npm test
         env:
           NODE_ENV: test
           JWT_SECRET: test_jwt_secret_token_1234567890_super_secure
+          ADMIN_JWT_SECRET: test_admin_jwt_secret_token_1234567890_super_secure
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
   frontend-checks:
@@ -72,4 +73,4 @@ jobs:
       - name: Verify Production Vite Build
         run: npm run build
         env:
-          VITE_API_URL: https://api.resumind.ai
+          VITE_API_BASE_URL: https://api.resumind.ai/api

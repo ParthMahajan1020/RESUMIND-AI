@@ -28,6 +28,15 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    storageProvider: {
+      type: String,
+      enum: ['local', 'gridfs', 's3'],
+      default: 'local',
+    },
+    storageKey: {
+      type: String,
+      default: '',
+    },
     extractedText: {
       type: String,
       default: '',

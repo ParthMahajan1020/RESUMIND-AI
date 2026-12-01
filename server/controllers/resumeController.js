@@ -3,6 +3,11 @@ import Resume from '../models/Resume.js';
 import extractionService from '../services/extractionService.js';
 import { logUserActivity } from '../services/activityService.js';
 import { logSystemEvent } from '../services/systemEventService.js';
+import {
+  storeUploadedFile,
+  sendStoredFile,
+  deleteStoredFile
+} from '../services/storageService.js';
 
 /**
  * @desc    Upload a new resume file and extract its text content
@@ -37,13 +42,22 @@ export const uploadResume = async (req, res, next) => {
 
     const isExtractionFailed = !!extractionResult.error;
 
+    const stored = await storeUploadedFile({
+      localPath: req.file.path,
+      fileName: req.file.filename,
+      userId: req.user._id,
+      mimetype: req.file.mimetype
+    });
+
     const resume = await Resume.create({
       user: req.user._id,
       fileName: req.file.filename,
       originalName: req.file.originalname,
       fileSize: req.file.size,
       fileType: req.file.mimetype,
-      filePath: req.file.path,
+      filePath: stored.filePath,
+      storageProvider: stored.storageProvider,
+      storageKey: stored.storageKey,
       extractedText: extractionResult.text || '',
       wordCount: extractionResult.wordCount || 0,
       pageCount: extractionResult.pageCount || 1,
@@ -176,14 +190,7 @@ export const downloadResumeFile = async (req, res, next) => {
       });
     }
 
-    if (!resume.filePath || !fs.existsSync(resume.filePath)) {
-      return res.status(404).json({
-        success: false,
-        message: 'File not found on storage server',
-      });
-    }
-
-    res.download(resume.filePath, resume.originalName);
+    return await sendStoredFile({ resume, res });
   } catch (error) {
     next(error);
   }
@@ -247,14 +254,8 @@ export const deleteResume = async (req, res, next) => {
       });
     }
 
-    // Delete file from disk if present
-    if (resume.filePath && fs.existsSync(resume.filePath)) {
-      try {
-        fs.unlinkSync(resume.filePath);
-      } catch {
-        // ignore unlink error
-      }
-    }
+    // Delete file from active storage provider
+    await deleteStoredFile(resume);
 
     // Cascading cleanups
     try {
