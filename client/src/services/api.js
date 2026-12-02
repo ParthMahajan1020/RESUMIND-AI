@@ -1,12 +1,14 @@
 import axios from 'axios';
+import {
+  normalizeApiBaseUrl,
+  normalizeRequestPath,
+  classifyApiError
+} from '../utils/apiUrl.js';
 
 const resolveApiBaseUrl = () => {
   const configured =
-    import.meta.env?.VITE_API_BASE_URL || import.meta.env?.VITE_API_URL;
-  if (configured) {
-    return configured.replace(/\/+$/, '');
-  }
-  return import.meta.env?.PROD ? '/api' : 'http://localhost:5000/api';
+    import.meta.env?.VITE_API_BASE_URL || import.meta.env?.VITE_API_URL || '';
+  return normalizeApiBaseUrl(configured, Boolean(import.meta.env?.PROD));
 };
 
 const api = axios.create({
@@ -18,22 +20,23 @@ const api = axios.create({
   timeout: 30000,
 });
 
-// Response interceptor for consistent error extraction
+// Request interceptor: prevent accidental `/api/api/...` duplication
+api.interceptors.request.use((config) => {
+  if (config.url) {
+    config.url = normalizeRequestPath(config.url, api.defaults.baseURL || '');
+  }
+  return config;
+});
+
+// Response interceptor: structured error classification
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    let message = 'An unexpected error occurred. Please try again.';
-
-    if (error.response) {
-      message = error.response.data?.message || message;
-    } else if (error.request) {
-      message = 'Unable to connect to the server. Please check your connection.';
-    } else {
-      message = error.message;
-    }
+    const { errorType, message } = classifyApiError(error);
 
     return Promise.reject({
       ...error,
+      errorType,
       customMessage: message,
       status: error.response?.status,
       errors: error.response?.data?.errors || [],

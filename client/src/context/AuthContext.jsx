@@ -61,7 +61,12 @@ export const AuthProvider = ({ children }) => {
         success: false,
         requiresEmailVerification: error.response?.data?.requiresEmailVerification || false,
         email: error.response?.data?.email || credentials.email,
-        message: error.response?.data?.message || error.customMessage || 'Login failed. Please check your credentials.',
+        message:
+          error.status === 404 || error.status === 405
+            ? error.customMessage
+            : error.response?.data?.message ||
+              error.customMessage ||
+              'Login failed. Please check your credentials.',
         errors: error.response?.data?.errors || error.errors || [],
       };
     }
@@ -87,7 +92,12 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        message: error.response?.data?.message || error.customMessage || 'Registration failed. Please try again.',
+        message:
+          error.status === 404 || error.status === 405
+            ? error.customMessage
+            : error.response?.data?.message ||
+              error.customMessage ||
+              'Registration failed. Please try again.',
         errors: error.response?.data?.errors || error.errors || [],
       };
     }
